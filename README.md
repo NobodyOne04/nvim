@@ -205,3 +205,7 @@ Tested on Arch (Neovim 0.12.6, upgrade from the previous config with `make sync`
   `<C-h>`/`<C-l>` did nothing (wrap was on); opening a Python file cost ~480 ms (unused providers disabled);
   nvim-scrollbar pinned to `v1` before its breaking v2; Makefile paths and the link step fixed; lockfile pins
   everything; Copilot is a managed plugin.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
