@@ -28,3 +28,4 @@
 - Markdown and ADR links: the label in the cyan accent, underlined; the path greyed out
 - ADRs rewritten in the new template (purpose, technical details, technologies and alternatives), with the implementation details
 - lua_ls: the `globals = { "vim" }` workaround is gone; lazydev already provides the Neovim API
+- Apache-2.0 license: LICENSE file, linked from the README
