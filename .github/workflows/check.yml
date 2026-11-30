@@ -53,6 +53,10 @@ jobs:
       # its defaults, and the checks pass without testing anything.
       - if: needs.changes.outputs.code == 'true'
         run: mkdir -p "$HOME/.config" && ln -s "$GITHUB_WORKSPACE" "$HOME/.config/nvim"
+      # image.nvim builds with luarocks against Lua 5.1 and ImageMagick; without them its build
+      # fails and lazy reports the plugin missing.
+      - if: needs.changes.outputs.code == 'true'
+        run: sudo apt-get update && sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks libmagickwand-dev
       # Parsers are compiled with the tree-sitter CLI, which the runner does not have.
       - if: needs.changes.outputs.code == 'true'
         run: npm install -g tree-sitter-cli
