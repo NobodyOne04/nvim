@@ -53,6 +53,9 @@ jobs:
       # its defaults, and the checks pass without testing anything.
       - if: needs.changes.outputs.code == 'true'
         run: mkdir -p "$HOME/.config" && ln -s "$GITHUB_WORKSPACE" "$HOME/.config/nvim"
+      # Parsers are compiled with the tree-sitter CLI, which the runner does not have.
+      - if: needs.changes.outputs.code == 'true'
+        run: npm install -g tree-sitter-cli
       # Plugins are installed at the locked versions first (as `make sync` does), or the check
       # runs against no plugin manager.
       - if: needs.changes.outputs.code == 'true'
