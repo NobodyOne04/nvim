@@ -62,8 +62,9 @@ jobs:
         run: npm install -g tree-sitter-cli
       # Plugins are installed at the locked versions first (as `make sync` does), or the check
       # runs against no plugin manager.
+      # Parser downloads from GitHub fail now and then while they compile; one retry rides them out.
       - if: needs.changes.outputs.code == 'true'
-        run: make sync
+        run: make sync || make sync
       - if: needs.changes.outputs.code == 'true'
         run: make check
       - if: needs.changes.outputs.code != 'true'
