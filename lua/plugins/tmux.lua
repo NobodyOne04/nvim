@@ -9,7 +9,7 @@ local function ss(fn, key)
 		-- In a floating terminal (LazyGit) moving would leave the float on screen over the window
 		-- that gets the keys: there the key goes to the terminal's program instead.
 		if vim.fn.mode() == "t" and vim.api.nvim_win_get_config(0).relative ~= "" then
-			return vim.api.nvim_feedkeys(vim.keycode(key), "n", false)
+			return vim.api.nvim_feedkeys(vim.keycode(key), "in", false) -- "i": ahead of keys typed after it
 		end
 		require("smart-splits")[fn]()
 	end
