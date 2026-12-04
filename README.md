@@ -23,7 +23,7 @@ make install
 | `make tools` | ripgrep, fd, fzf, git, a C compiler, tree-sitter CLI, node, go, python, lazygit and the formatters (pacman / brew / apt / dnf) |
 | `make link` | links this repo to `~/.config/nvim`; an existing config is moved to `~/.config/nvim.bak-<date>`, never deleted |
 | `make sync` | installs plugins at the versions in `lazy-lock.json`, removes plugins the config no longer uses, fetches blink.cmp's fuzzy matcher |
-| `make lsp` | installs pyright, lua_ls, bashls, ts_ls, gopls and goimports with mason |
+| `make lsp` | installs pyright, lua_ls, bashls, ts_ls, gopls and goimports with mason (Rust uses rustup's `rust-analyzer`, per toolchain: `rustup component add rust-analyzer` in the project, or with `--toolchain <name>`) |
 | `make notebook` | Jupyter support: a Python venv for molten at `/opt/archminimal/plugins/nvim/python-host` (pynvim, jupyter_client) and the `jupytext` CLI (`uv tool`) |
 
 Updating an existing install: `git pull && make sync`.

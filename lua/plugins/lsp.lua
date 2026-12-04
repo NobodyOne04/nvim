@@ -23,6 +23,16 @@ return {
 			-- installs missing servers and enables every installed one
 			-- (mason itself is set up once, by its own spec above)
 			require("mason-lspconfig").setup({ ensure_installed = servers, automatic_enable = true })
+			-- Rust: rustup's rust-analyzer, not mason's, so it follows each project's pinned toolchain
+			if vim.fn.executable("rust-analyzer") == 1 then
+				vim.lsp.config("rust_analyzer", {
+					-- started from the project root, so rustup reads that project's rust-toolchain.toml
+					cmd = function(dispatchers, config)
+						return vim.lsp.rpc.start({ "rust-analyzer" }, dispatchers, { cwd = config.root_dir })
+					end,
+				})
+				vim.lsp.enable("rust_analyzer")
+			end
 		end,
 	},
 
