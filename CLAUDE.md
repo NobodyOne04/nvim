@@ -20,7 +20,7 @@ keys, notebooks, past reviews); this file is for you.
 | decision records (why the config is this way) | `docs/adr/NNNN-*.adr`, index `docs/adr/README.md`; read before changing a recorded decision |
 | plugin specs, by theme | `lua/plugins/{core,editor,coding,lsp,treesitter,ui,tools,notebook,tmux}.lua` |
 | colours, start screen, statusline | `lua/plugins/ui.lua` (palette locals at the top; `on_highlights`) |
-| language server list | `lua/plugins/lsp.lua` `servers` **and** `Makefile` `SERVERS` (keep both in sync) |
+| language server list | `lua/plugins/lsp.lua` `servers` **and** `Makefile` `SERVERS` (keep both in sync); Rust is the exception: rustup's `rust-analyzer`, enabled after mason |
 | treesitter parsers | `lua/plugins/treesitter.lua` `parsers` (also read by `scripts/ts-install.lua`) |
 | formatter | `lua/plugins/lsp.lua` conform `formatters_by_ft`, plus the tool in `scripts/install-tools.sh` |
 
