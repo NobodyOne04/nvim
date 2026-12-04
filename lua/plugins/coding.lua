@@ -116,7 +116,15 @@ return {
 						-- Esc belongs to Claude (its vim mode, double-Esc rewind): no Snacks double-Esc to Normal.
 						term_normal = false,
 						-- Alt-q: Normal mode on Claude's output (j/k, gg/G, / search, y); i or a goes back.
-						claude_normal = { "<A-q>", "<C-\\><C-n>", mode = "t", desc = "Claude: Normal mode (scroll)" },
+						-- A function: Snacks reads a string here as one of its action names.
+						claude_normal = {
+							"<A-q>",
+							function()
+								vim.cmd.stopinsert()
+							end,
+							mode = "t",
+							desc = "Claude: Normal mode (scroll)",
+						},
 					},
 				},
 			},
