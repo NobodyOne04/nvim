@@ -104,6 +104,7 @@ Press `\` and wait to see every leader key.
 | `\as` `\ab` | send the selection (visual; in oil: the file) / the buffer to Claude, then type what to do with it |
 | `\ak` | **ask Claude inline** (Cmd+K): type a request about the cursor line or the selection in a prompt box; it goes to Claude as `@file#Lx-y <request>` (starts Claude if needed) |
 | `\aa` `\ad` | accept / reject the diff Claude proposes |
+| in the Claude split | `<M-h>` `<M-j>` `<M-k>` `<M-l>` move to the next split or tmux pane, straight from typing (as in any terminal); `<M-q>` Normal mode on Claude's output (`j`/`k`, `gg`/`G`, `/`, `y`), `i` back to Claude; `<Esc>` always goes to Claude (its `/vim` mode, double-Esc rewind) |
 
 ## Jupyter notebooks
 

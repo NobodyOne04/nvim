@@ -108,7 +108,27 @@ return {
 		"coder/claudecode.nvim",
 		dependencies = { "folke/snacks.nvim" },
 		cmd = { "ClaudeCode", "ClaudeCodeFocus", "ClaudeCodeSend", "ClaudeCodeAdd", "ClaudeCodeStatus" },
-		opts = { focus_after_send = true }, -- after sending code, type the request straight away
+		opts = {
+			focus_after_send = true, -- after sending code, type the request straight away
+			terminal = {
+				snacks_win_opts = {
+					keys = {
+						-- Esc belongs to Claude (its vim mode, double-Esc rewind): no Snacks double-Esc to Normal.
+						term_normal = false,
+						-- Alt-q: Normal mode on Claude's output (j/k, gg/G, / search, y); i or a goes back.
+						-- A function: Snacks reads a string here as one of its action names.
+						claude_normal = {
+							"<A-q>",
+							function()
+								vim.cmd.stopinsert()
+							end,
+							mode = "t",
+							desc = "Claude: Normal mode (scroll)",
+						},
+					},
+				},
+			},
+		},
 		config = function(_, opts)
 			require("claudecode").setup(opts)
 			-- Claude Code drops the line of an empty (cursor-only) selection and keeps just the file name,

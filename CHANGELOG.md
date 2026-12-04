@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Claude split: Alt-h/j/k/l leave it while typing (terminal mode, every terminal), Alt-q scrolls its output in Normal mode; Esc goes to Claude
 - `\ak` asks Claude inline: type a request about the cursor line or selection without leaving the buffer
 - Claude Code in nvim (claudecode.nvim): `\a` keys to send code, review its diffs; `\ai` toggles Copilot hints
 - ADR files: `gd` on a link opens the ADR it points to, `gpd` peeks it in a float
