@@ -13,7 +13,7 @@ STAMP   := $(shell date +%Y%m%d-%H%M%S)
 # same place as lua/config/plugin_dir.lua picks (archminimal-setup ADR-0010)
 PLUGDIR := $(if $(wildcard /opt/archminimal),$(or $(ARCHMINIMAL_PLUGINS),/opt/archminimal/plugins)/nvim,$(HOME)/.local/share/nvim)
 PYHOST  := $(PLUGDIR)/python-host
-SERVERS := pyright lua-language-server bash-language-server typescript-language-server gopls goimports delve
+SERVERS := pyright lua-language-server bash-language-server typescript-language-server gopls yaml-language-server goimports delve
 
 # install's steps depend on each other (nvim before plugins, plugins before mason): never in parallel
 .NOTPARALLEL:
