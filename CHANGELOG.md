@@ -23,6 +23,7 @@
 - tmux navigation: Alt-h/j/k/l across nvim splits and tmux panes (#1)
 
 ### Fixed
+- `\As` changes both ADRs or neither: a failed write no longer leaves a one-way link, unsaved edits are kept, and the ADR you started from is the one that changes
 - Rust files get a language server (rustup's rust-analyzer), so `gd`, `gpd` and `K` work there
 - `make install` never runs its steps in parallel (`make -j` started nvim before it was installed); the Python REPL falls back to `python3` when `ipython` isn't installed (Codex audit)
 - Claude knows the file and line as soon as it connects, without moving the cursor first

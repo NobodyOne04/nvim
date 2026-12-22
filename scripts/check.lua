@@ -27,6 +27,9 @@ end
 vim.wait(1500) -- let scheduled callbacks (folds, LSP attach) run and report
 vim.fn.delete(dir, "rf")
 
+-- the config's own logic: each file asserts, and puts back whatever it stubs
+for _, test in ipairs(vim.fn.glob("scripts/test/*.lua", false, true)) do try(dofile, test) end
+
 for _, w in ipairs(warnings) do io.stderr:write("warning: ", w, "\n") end
 for _, e in ipairs(errors) do io.stderr:write("Error: ", e, "\n") end
 vim.cmd(#errors > 0 and "cquit 1" or "qa!")
