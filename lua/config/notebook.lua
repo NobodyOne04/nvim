@@ -146,6 +146,9 @@ function M.ensure_kernel(cb, opts)
 	if opts.quiet then return end
 	vim.ui.select(vim.fn.MoltenAvailableKernels(), { prompt = "Jupyter kernel" }, function(choice)
 		if not choice then return end
+		if vim.api.nvim_get_current_buf() ~= buf then -- MoltenInit acts on the current buffer
+			return vim.notify("No kernel started: you left the notebook", vim.log.levels.WARN)
+		end
 		start(buf, choice)
 		if cb then cb() end
 	end)
@@ -161,13 +164,40 @@ end
 
 -- ── running ─────────────────────────────────────────────────────────────
 
-local function eval(cell) vim.fn.MoltenEvaluateRange(cell.first, cell.last) end
-
-local function run_cells(list)
+-- `done` runs once the cells are with the kernel; not when a picker was cancelled or something failed
+local function run_cells(list, done)
 	local todo = vim.tbl_filter(function(c) return M.has_code(c) end, list)
 	if #todo == 0 then return vim.notify("No code to run", vim.log.levels.WARN) end
+	local win, buf, tick = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf(), vim.b.changedtick
+	local function changed()
+		return vim.api.nvim_get_current_win() ~= win or vim.api.nvim_get_current_buf() ~= buf or vim.b.changedtick ~= tick
+	end
+	local function submit(kernel)
+		if changed() then return vim.notify("Not run: the notebook changed meanwhile", vim.log.levels.WARN) end
+		local notify, refused, told = vim.notify, false, false
+		vim.notify = function(msg, level, ...)
+			refused = refused or tostring(msg):find("[Molten] Cannot", 1, true) ~= nil
+			return notify(msg, level, ...)
+		end
+		local ok, err = pcall(function()
+			for _, c in ipairs(todo) do vim.fn.MoltenEvaluateRange(kernel, c.first, c.last) end
+			-- molten refuses a cell that is still running, and says so only in a notification it schedules:
+			-- what we schedule now comes after it
+			vim.schedule(function() told = true end)
+			vim.wait(1000, function() return told end, 5)
+		end)
+		vim.notify = notify
+		if not ok then return notify(err, vim.log.levels.ERROR) end
+		if done and told and not refused and not changed() then done() end
+	end
 	M.ensure_kernel(function()
-		for _, c in ipairs(todo) do eval(c) end
+		-- with several kernels molten would ask by itself, and we couldn't tell a cancel from a run
+		local kernels = vim.fn.MoltenRunningKernels(true)
+		if #kernels == 0 then return end -- it didn't start; molten has said why
+		if #kernels == 1 then return submit(kernels[1]) end
+		vim.ui.select(kernels, { prompt = "Run in kernel" }, function(kernel)
+			if kernel then submit(kernel) end
+		end)
 	end)
 end
 
@@ -184,8 +214,9 @@ end
 
 function M.run_cell(advance)
 	local cell, i, cells = M.current()
-	if M.has_code(cell) then run_cells({ cell }) end
-	if advance then goto_cell(cells, i + 1) end
+	local next_cell = advance and function() goto_cell(cells, i + 1) end
+	if M.has_code(cell) then return run_cells({ cell }, next_cell) end
+	if next_cell then next_cell() end
 end
 
 function M.run_all() run_cells(M.cells()) end
