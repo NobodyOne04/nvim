@@ -15,7 +15,7 @@ plugins only report through `vim.notify`.
   - replaces `vim.notify` to collect messages: `ERROR` and above become errors, `WARN`
     warnings;
   - runs `Lazy! load all` inside `pcall`;
-  - opens `check.<ext>` in a temp dir for `py go lua ts sh sql md json yaml toml`, so
+  - opens `check.<ext>` in a temp dir for `py go rs lua ts sh sql md json yaml toml`, so
     `FileType`, LSP and treesitter hooks run;
   - waits 1.5 s for scheduled callbacks (folds, LSP attach), deletes the temp dir;
   - prints warnings and errors to stderr and exits with `cquit 1` on any error.
