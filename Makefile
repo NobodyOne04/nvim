@@ -73,13 +73,15 @@ kernel: ## Register a project venv as a Jupyter kernel: make kernel VENV=path/to
 		--name "$(or $(NAME),$(notdir $(patsubst %/,%,$(dir $(abspath $(VENV))))))"
 
 check: ## Start headless, then load every plugin and open a file per language; fail on errors
-	@out=$$(nvim --headless "+qa" 2>&1); \
-	[ -n "$$out" ] && echo "$$out"; \
-	if echo "$$out" | grep -qE "E[0-9]+:|[Ee]rror|stack traceback"; then echo "FAIL: startup errors"; exit 1; \
+	@out=$$(nvim --headless "+qa" 2>&1); rc=$$?; \
+	[ -n "$$out" ] && printf '%s\n' "$$out"; \
+	if [ $$rc -ne 0 ] || printf '%s\n' "$$out" | grep -qE "E[0-9]+:|[Ee]rror|stack traceback"; then \
+		echo "FAIL: startup errors (nvim exit $$rc)"; exit 1; \
 	else echo "ok: no startup errors"; fi
-	@out=$$(nvim --headless -c "luafile scripts/check.lua" 2>&1); \
-	[ -n "$$out" ] && echo "$$out"; \
-	if echo "$$out" | grep -qE "E[0-9]+:|[Ee]rror|stack traceback"; then echo "FAIL: errors with all plugins loaded"; exit 1; \
+	@out=$$(nvim --headless -c "luafile scripts/check.lua" 2>&1); rc=$$?; \
+	[ -n "$$out" ] && printf '%s\n' "$$out"; \
+	if [ $$rc -ne 0 ] || printf '%s\n' "$$out" | grep -qE "E[0-9]+:|[Ee]rror|stack traceback"; then \
+		echo "FAIL: errors with all plugins loaded (nvim exit $$rc)"; exit 1; \
 	else echo "ok: all plugins load, no errors opening files"; fi
 
 health: ## Open :checkhealth

@@ -28,6 +28,7 @@
 - `Ctrl-f` greps the whole repo of the open file, also when nvim was started in a subfolder; `\fg` stays local
 - Claude knows the file and line as soon as it connects, without moving the cursor first
 - Claude sees the line under the cursor, not just the file name
+- `make check` fails when nvim exits with an error but prints nothing
 - Alt-h/j/k/l stops at the screen edge as intended: smart-splits had renamed its options and was wrapping
 - snacks.nvim loads with the priority it asks for (1000)
 
