@@ -195,7 +195,6 @@ Tested on Arch (Neovim 0.12.6, upgrade from the previous config with `make sync`
 | Plugin | Why |
 |---|---|
 | `ThePrimeagen/harpoon` (branch `harpoon2`) | pin 4–5 files and jump between them instantly |
-| `MeanderingProgrammer/render-markdown.nvim` | pretty markdown rendering in the buffer |
 | `mfussenegger/nvim-dap-python` | ready-made Python debugging for your dap setup (needs `debugpy`) |
 | Neovim 0.12 `ui2` | new message UI without "Press ENTER"; experimental, and in testing it dropped keystrokes typed while messages arrived, so it's off |
 
