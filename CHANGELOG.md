@@ -27,6 +27,7 @@
 - `make install` never runs its steps in parallel (`make -j` started nvim before it was installed); the Python REPL falls back to `python3` when `ipython` isn't installed (Codex audit)
 - Claude knows the file and line as soon as it connects, without moving the cursor first
 - Claude sees the line under the cursor, not just the file name
+- `make check` fails when nvim exits with an error but prints nothing
 - Alt-h/j/k/l stops at the screen edge as intended: smart-splits had renamed its options and was wrapping
 - snacks.nvim loads with the priority it asks for (1000)
 
