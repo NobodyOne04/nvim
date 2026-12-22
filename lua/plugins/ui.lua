@@ -85,6 +85,27 @@ local function pick(name, opts)
 	return function() require("telescope.builtin")[name](opts) end
 end
 
+-- The digit for \1-\4 in the buffer line: a buffer's place in the whole line. bufferline's own `ordinal` starts
+-- over after the pinned ones, and its list is still the previous one while it draws: after a change, draw again.
+local redraw_queued = false
+local function slot_number(b)
+	local function first_four()
+		return vim.tbl_map(function(e) return e.id end, vim.list_slice(require("bufferline").get_elements().elements, 1, 4))
+	end
+	local slots = first_four()
+	if not redraw_queued then
+		redraw_queued = true
+		vim.schedule(function()
+			redraw_queued = false
+			if not vim.deep_equal(slots, first_four()) then vim.cmd.redrawtabline() end
+		end)
+	end
+	for i, id in ipairs(slots) do
+		if id == b.id then return tostring(i) end
+	end
+	return ""
+end
+
 return {
 	{
 		"folke/tokyonight.nvim",
@@ -438,15 +459,16 @@ return {
 			{ "<Tab>", "<Cmd>BufferLineCycleNext<CR>", desc = "Next buffer" },
 			{ "<S-Tab>", "<Cmd>BufferLineCyclePrev<CR>", desc = "Prev buffer" },
 			{ "<leader>m", "<Cmd>BufferLineTogglePin<CR>", desc = "Pin / unpin buffer" },
-			{ "<leader>1", "<Cmd>BufferLineGoToBuffer 1<CR>", desc = "Go to buffer 1" },
-			{ "<leader>2", "<Cmd>BufferLineGoToBuffer 2<CR>", desc = "Go to buffer 2" },
-			{ "<leader>3", "<Cmd>BufferLineGoToBuffer 3<CR>", desc = "Go to buffer 3" },
-			{ "<leader>4", "<Cmd>BufferLineGoToBuffer 4<CR>", desc = "Go to buffer 4" },
+			-- `true`: count every buffer, as the numbers do, not only those that fit on screen
+			{ "<leader>1", function() require("bufferline").go_to(1, true) end, desc = "Go to buffer 1" },
+			{ "<leader>2", function() require("bufferline").go_to(2, true) end, desc = "Go to buffer 2" },
+			{ "<leader>3", function() require("bufferline").go_to(3, true) end, desc = "Go to buffer 3" },
+			{ "<leader>4", function() require("bufferline").go_to(4, true) end, desc = "Go to buffer 4" },
 		},
 		opts = {
 			options = {
 				mode = "buffers",
-				numbers = "none",
+				numbers = slot_number,
 				diagnostics = "nvim_lsp",
 				show_close_icon = false,
 				show_buffer_close_icons = false,
