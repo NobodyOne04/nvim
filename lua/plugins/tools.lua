@@ -96,7 +96,7 @@ return {
 		keys = {
 			{ "<leader>Tn", function() require("neotest").run.run() end, ft = "python", desc = "Run nearest test" },
 			{ "<leader>Tf", function() require("neotest").run.run(vim.fn.expand("%")) end, ft = "python", desc = "Run file tests" },
-			{ "<leader>Ta", function() require("neotest").run.run(vim.uv.cwd()) end, ft = "python", desc = "Run all tests (cwd)" },
+			{ "<leader>Ta", function() require("neotest").run.run(vim.fs.root(0, { "pyproject.toml", "pytest.ini", "setup.cfg", "tox.ini", ".git" }) or vim.uv.cwd()) end, ft = "python", desc = "Run all tests (project)" },
 			{ "<leader>Ts", function() require("neotest").summary.toggle() end, ft = "python", desc = "Toggle test summary" },
 			{ "<leader>To", function() require("neotest").output.open({ enter = true }) end, ft = "python", desc = "Test output" },
 		},
