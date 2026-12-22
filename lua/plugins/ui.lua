@@ -127,9 +127,40 @@ return {
 					hl.AdrRejected = { fg = danger }
 					hl.AdrDeprecated = { fg = mute, italic = true }
 					hl.AdrSuperseded = { fg = mute, italic = true }
-				-- markdown/ADR links: the [label] stands out (gd/gpd follow it), the (path) recedes
-				hl["@markup.link.label"] = { fg = accent, underline = true }
-				hl["@markup.link.url"] = { fg = mute }
+					-- markdown/ADR links: the [label] stands out (gd/gpd follow it), the (path) recedes
+					hl["@markup.link.label"] = { fg = accent, underline = true }
+					hl["@markup.link.url"] = { fg = mute }
+					-- rendered markdown (render-markdown.nvim): quiet headings and code blocks, one cyan accent, no loud backgrounds
+					hl.RenderMarkdownH1 = { fg = accent, bold = true }
+					hl.RenderMarkdownH2 = { fg = c.fg, bold = true }
+					hl.RenderMarkdownH3 = { fg = c.fg }
+					hl.RenderMarkdownH4 = { fg = mute, bold = true }
+					hl.RenderMarkdownH5 = { fg = mute }
+					hl.RenderMarkdownH6 = { fg = mute, italic = true }
+					for i = 1, 6 do
+						hl["RenderMarkdownH" .. i .. "Bg"] = { bg = "NONE" }
+					end
+					hl.RenderMarkdownCode = { bg = panel }
+					hl.RenderMarkdownCodeBorder = { fg = dim, bg = panel }
+					hl.RenderMarkdownCodeInfo = { fg = mute, bg = panel, italic = true }
+					hl.RenderMarkdownCodeInline = { bg = raised, fg = c.fg }
+					hl.RenderMarkdownBullet = { fg = mute }
+					hl.RenderMarkdownDash = { fg = dim }
+					hl.RenderMarkdownQuote = { fg = mute }
+					hl.RenderMarkdownTableHead = { fg = dim }
+					hl.RenderMarkdownTableRow = { fg = dim }
+					hl.RenderMarkdownTableFill = { bg = "NONE" }
+					hl.RenderMarkdownUnchecked = { fg = mute }
+					hl.RenderMarkdownChecked = { fg = accent }
+					hl.RenderMarkdownTodo = { fg = mute }
+					hl.RenderMarkdownLink = { fg = accent }
+					hl.RenderMarkdownWikiLink = { fg = accent }
+					hl.RenderMarkdownSign = { fg = dim, bg = "NONE" }
+					hl.RenderMarkdownInfo = { fg = accent }
+					hl.RenderMarkdownSuccess = { fg = c.green }
+					hl.RenderMarkdownHint = { fg = accent }
+					hl.RenderMarkdownWarn = { fg = c.yellow }
+					hl.RenderMarkdownError = { fg = danger }
 					hl.FoldColumn = { fg = dim }
 					-- whitespace markers: visible only when you look for them
 					hl.Whitespace = { fg = faint }
@@ -536,5 +567,18 @@ return {
 				highlighters = { hex_color = hipatterns.gen_highlighter.hex_color({ style = "inline", inline_text = "■ " }) },
 			})
 		end,
+	},
+
+	-- Markdown rendering on request (\cm): off globally until pressed, then
+	-- toggles only the current buffer (ADR 0017).
+	{
+		"MeanderingProgrammer/render-markdown.nvim",
+		dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
+		keys = {
+			{ "<leader>cm", function() require("render-markdown").buf_toggle() end, desc = "Toggle markdown rendering" },
+		},
+		opts = {
+			enabled = false, -- global start state is off; first \cm enables this buffer only
+		},
 	},
 }

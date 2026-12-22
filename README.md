@@ -88,6 +88,7 @@ Press `\` and wait to see every leader key.
 | `gl` | diagnostics for the line |
 | `\cf` or `:Format` | format |
 | `\ct` | toggle the sticky function header |
+| `\cm` | toggle rendered Markdown in this buffer (works in `.adr` files too) |
 | `\xx` `\xb` `\xr` | diagnostics list (project / buffer), references (trouble) |
 | `]h` `[h` `\hp` `\hs` `\hr` `\hb` | next/prev git hunk, preview, stage, reset, blame |
 | `\db` | database UI |
@@ -194,7 +195,6 @@ Tested on Arch (Neovim 0.12.6, upgrade from the previous config with `make sync`
 | Plugin | Why |
 |---|---|
 | `ThePrimeagen/harpoon` (branch `harpoon2`) | pin 4–5 files and jump between them instantly |
-| `MeanderingProgrammer/render-markdown.nvim` | pretty markdown rendering in the buffer |
 | `mfussenegger/nvim-dap-python` | ready-made Python debugging for your dap setup (needs `debugpy`) |
 | Neovim 0.12 `ui2` | new message UI without "Press ENTER"; experimental, and in testing it dropped keystrokes typed while messages arrived, so it's off |
 

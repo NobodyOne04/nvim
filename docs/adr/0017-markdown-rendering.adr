@@ -1,0 +1,24 @@
+# 0017. Render Markdown in the editor, on request
+
+- Status: Accepted
+- Date: 2026-12-23
+
+`\cm` shows the current Markdown file rendered (headings, tables, checkboxes) and switches back to source.
+
+## Technical details
+- **Problem**: long documents, mostly ADRs and READMEs, are read here as raw source.
+- **Decision**: `MeanderingProgrammer/render-markdown.nvim` in `lua/plugins/ui.lua`, loaded by `\cm`. Off until I press it,
+  then it applies to this buffer only. treesitter's Markdown parsers and nvim-web-devicons are already installed.
+- **ADR files are Markdown here** (`lua/config/options.lua`), so they can be rendered too. `lua/config/adr.lua` draws the
+  status and uses `gd`/`gpd` on links: both must still work while rendered, or `.adr` is left out.
+- **Look**: highlights in tokyonight's `on_highlights`, with the palette in `ui.lua`
+  ([0008](0008-archminimal-look.adr)). Notebooks (jupytext) are Python files and aren't touched.
+- **Consequences**: one more plugin, nothing changes unless I press the key. Tables wider than the window still wrap.
+- **Check when built**: an ADR and the README rendered, in Ghostty and in kitty, inside tmux.
+
+## Technologies and alternatives
+- Involved: render-markdown.nvim, treesitter `markdown` and `markdown_inline`.
+- Alternatives:
+  - On for every Markdown buffer (agy's choice): no key to remember, but it changes every ADR I edit and is more likely to
+    clash with `adr.lua`. One option away if I end up always pressing `\cm`.
+  - Source only, as today.
