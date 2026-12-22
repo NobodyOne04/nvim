@@ -25,6 +25,7 @@
 ### Fixed
 - `\As` changes both ADRs or neither: a failed write no longer leaves a one-way link, unsaved edits are kept, and the ADR you started from is the one that changes
 - Rust files get a language server (rustup's rust-analyzer), so `gd`, `gpd` and `K` work there
+- Python tests run in the project's own `.venv`, not in the environment nvim was started from; a missing pytest names the environment
 - `make install` never runs its steps in parallel (`make -j` started nvim before it was installed); the Python REPL falls back to `python3` when `ipython` isn't installed (Codex audit)
 - `Ctrl-f` greps the whole repo of the open file, also when nvim was started in a subfolder; `\fg` stays local
 - Claude knows the file and line as soon as it connects, without moving the cursor first
