@@ -1,0 +1,29 @@
+# 0014. YAML language support with schemas
+
+- Status: Accepted
+- Date: 2026-12-23
+
+YAML files get completion and validation from yaml-language-server, using its own schema catalogue and
+no extra plugin.
+
+## Technical details
+- **Problem**: YAML has highlighting only (treesitter), so a wrong key in a GitHub Actions workflow or a
+  compose file shows up first in CI.
+- **Decision**: add `yamlls` to `servers` in `lua/plugins/lsp.lua` and its Mason package
+  `yaml-language-server` to `SERVERS` in `Makefile`, as in [0004](0004-lsp-through-mason-and-native-vim-lsp.adr).
+- **Schemas**: `yaml.schemaStore.enable` is on by default in the server: it matches known file names
+  (workflows, compose, and so on) against the SchemaStore catalogue. No associations of our own. One
+  file that needs another schema says so itself: `# yaml-language-server: $schema=<url>`.
+- **Unchanged**: blink.cmp capabilities and the LSP keymaps already apply to every server, and
+  `scripts/check.lua` already opens a `.yaml` file.
+- **Formatting**: `\cf` starts working in YAML, because conform falls back to the language server. Nothing
+  formats on save.
+- **Consequences**: the server downloads the catalogue and schemas from the internet; offline, YAML keeps syntax
+  errors but loses the schemas not downloaded yet. Files nobody has a schema for get syntax checks only.
+- **Check when built**: a misspelled key in a workflow and in a compose file gives a diagnostic; startup stays ~25 ms.
+
+## Technologies and alternatives
+- Involved: yaml-language-server through Mason, nvim-lspconfig's `yamlls`.
+- Alternatives:
+  - SchemaStore.nvim: a pinned, offline list and per-schema overrides, for one more plugin. Worth it only if
+    the built-in catalogue picks wrong schemas.
