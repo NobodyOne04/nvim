@@ -12,6 +12,7 @@
 - The first four buffers show the digit that `\1`-`\4` jump to
 - Claude split: Alt-h/j/k/l leave it while typing (terminal mode, every terminal), Alt-q scrolls its output in Normal mode; Esc goes to Claude
 - `\ak` asks Claude inline: type a request about the cursor line or selection without leaving the buffer
+- `Ctrl-p`, `\fw`, `\rp` and `\rw` cover the whole repo of the open file, as `Ctrl-f` does
 - Claude Code in nvim (claudecode.nvim): `\a` keys to send code, review its diffs; `\ai` toggles Copilot hints
 - ADR files: `gd` on a link opens the ADR it points to, `gpd` peeks it in a float
 - ADR files (`.adr`) get a green gavel icon in the file browser, picker and buffer tabs

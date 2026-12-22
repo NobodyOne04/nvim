@@ -3,10 +3,23 @@ local function telescope(picker, opts)
 	return function() require("telescope.builtin")[picker](opts) end
 end
 
--- grep the repo of the open file, wherever nvim was started; no file or no repo: nvim's folder
-local function grep_project()
+-- the repo of the open file, wherever nvim was started; nil without a file or a repo
+local function repo()
 	local file = vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= ""
-	require("telescope.builtin").live_grep({ cwd = file and vim.fs.root(0, ".git") or nil })
+	return file and vim.fs.root(0, ".git") or nil
+end
+
+-- search that repo; without one, nvim's folder
+local function in_repo(picker)
+	return function() require("telescope.builtin")[picker]({ cwd = repo() }) end
+end
+
+-- grug-far runs in nvim's folder: name the repo as the path when that is somewhere else
+local function replace(open, prefills)
+	local root = repo()
+	prefills = prefills or {}
+	prefills.paths = root and root ~= vim.uv.cwd() and vim.fn.fnameescape(root) or nil
+	require("grug-far")[open]({ prefills = prefills })
 end
 
 return {
@@ -21,15 +34,15 @@ return {
 			{ "nvim-telescope/telescope-fzf-native.nvim", build = "make", cond = vim.fn.executable("make") == 1 },
 		},
 		keys = {
-			{ "<C-p>", telescope("find_files"), desc = "Find files" },
-			{ "<C-f>", grep_project, desc = "Live grep (project)" },
+			{ "<C-p>", in_repo("find_files"), desc = "Find files" },
+			{ "<C-f>", in_repo("live_grep"), desc = "Live grep (project)" },
 			{ "<leader>bb", telescope("buffers"), desc = "Buffers" },
 			{ "<leader>fh", telescope("help_tags"), desc = "Help" },
 			{ "<leader>fg", telescope("live_grep", { search_dirs = { "." } }), desc = "Live grep (cwd)" },
 			{ "<leader>fr", telescope("oldfiles"), desc = "Recent files" },
 			{ "<leader>fd", telescope("diagnostics"), desc = "Diagnostics" },
 			{ "<leader>fs", telescope("lsp_document_symbols"), desc = "Symbols in file" },
-			{ "<leader>fw", telescope("grep_string"), desc = "Grep word under cursor" },
+			{ "<leader>fw", in_repo("grep_string"), desc = "Grep word under cursor" },
 			{ "<leader>fk", telescope("keymaps"), desc = "Keymaps" },
 		},
 		config = function()
@@ -209,11 +222,11 @@ return {
 		"MagicDuck/grug-far.nvim",
 		cmd = "GrugFar",
 		keys = {
-			{ "<leader>rp", function() require("grug-far").open() end, desc = "Replace in project" },
-			{ "<leader>rp", function() require("grug-far").with_visual_selection() end, mode = "x", desc = "Replace selection in project" },
+			{ "<leader>rp", function() replace("open") end, desc = "Replace in project" },
+			{ "<leader>rp", function() replace("with_visual_selection") end, mode = "x", desc = "Replace selection in project" },
 			{
 				"<leader>rw",
-				function() require("grug-far").open({ prefills = { search = vim.fn.expand("<cword>") } }) end,
+				function() replace("open", { search = vim.fn.expand("<cword>") }) end,
 				desc = "Replace word under cursor in project",
 			},
 		},

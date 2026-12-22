@@ -63,8 +63,8 @@ Press `\` and wait to see every leader key.
 | Keys | Action |
 |---|---|
 | `nvim` (no file) | start screen: `f` find, `g` grep, `r` recent, `e` files, `s` restore session, `G` lazygit, `c` config, `q` quit; `1`–`5` open a recent file |
-| `<C-p>` / `<C-f>` | find files / live grep (the open file's whole repo) |
-| `\fg` `\fh` `\fr` `\fd` `\fs` `\fw` `\fk` | grep in cwd / help / recent files / diagnostics / symbols / word under cursor / **keymaps** |
+| `<C-p>` / `<C-f>` | find files / live grep, in the open file's whole repo |
+| `\fg` `\fh` `\fr` `\fd` `\fs` `\fw` `\fk` | grep in cwd / help / recent files / diagnostics / symbols / word under cursor (whole repo) / **keymaps** |
 | `-` | **file browser** (oil) on the current file's folder: edit names and `:w` to rename, move, create, delete (to trash) |
 | `\fb` | the same file browser in a float, with a preview of the file under the cursor (`q` closes, `g?` help, `gp` toggles the preview, `<C-s>`/`<C-x>` open in split) |
 | `\E` | **file tree** sidebar (snacks explorer): git status and diagnostics per file; `l`/`h` open/close a folder, `H` hidden files, `]g`/`[g` next/previous change, `?` help. A view only: create, rename and delete files in oil (`-`) |
@@ -75,7 +75,7 @@ Press `\` and wait to see every leader key.
 | `\y` | yank history |
 | `\cp` | copy the file's absolute path |
 | `\td` | TODOs |
-| `\rp` / `\rw` | **search & replace in the project** (grug-far; in visual mode `\rp` uses the selection) / for the word under the cursor |
+| `\rp` / `\rw` | **search & replace in the open file's repo** (grug-far; in visual mode `\rp` uses the selection) / for the word under the cursor |
 | `\u` | **undo tree** (Neovim 0.12, built in) |
 | `za` `zc` `zo` `zM` `zR` | **folds** by syntax: toggle / close / open / close all / open all |
 | `\gg` / `\gl` | **lazygit** in a float / git history of this file |
