@@ -26,6 +26,7 @@
 - Rust files get a language server (rustup's rust-analyzer), so `gd`, `gpd` and `K` work there
 - `make install` never runs its steps in parallel (`make -j` started nvim before it was installed); the Python REPL falls back to `python3` when `ipython` isn't installed (Codex audit)
 - Claude knows the file and line as soon as it connects, without moving the cursor first
+- `\jn` moves to the next cell only after the cell was sent; cancelling the kernel picker changes nothing
 - Claude sees the line under the cursor, not just the file name
 - Alt-h/j/k/l stops at the screen edge as intended: smart-splits had renamed its options and was wrapping
 - snacks.nvim loads with the priority it asks for (1000)
