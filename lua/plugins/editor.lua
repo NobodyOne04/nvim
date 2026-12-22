@@ -3,6 +3,12 @@ local function telescope(picker, opts)
 	return function() require("telescope.builtin")[picker](opts) end
 end
 
+-- grep the repo of the open file, wherever nvim was started; no file or no repo: nvim's folder
+local function grep_project()
+	local file = vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= ""
+	require("telescope.builtin").live_grep({ cwd = file and vim.fs.root(0, ".git") or nil })
+end
+
 return {
 	-- Telescope now loads on first use (it no longer has to open directories;
 	-- oil does that), which takes it off the startup path.
@@ -16,7 +22,7 @@ return {
 		},
 		keys = {
 			{ "<C-p>", telescope("find_files"), desc = "Find files" },
-			{ "<C-f>", telescope("live_grep"), desc = "Live grep (project)" },
+			{ "<C-f>", grep_project, desc = "Live grep (project)" },
 			{ "<leader>bb", telescope("buffers"), desc = "Buffers" },
 			{ "<leader>fh", telescope("help_tags"), desc = "Help" },
 			{ "<leader>fg", telescope("live_grep", { search_dirs = { "." } }), desc = "Live grep (cwd)" },

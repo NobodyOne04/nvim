@@ -63,7 +63,7 @@ Press `\` and wait to see every leader key.
 | Keys | Action |
 |---|---|
 | `nvim` (no file) | start screen: `f` find, `g` grep, `r` recent, `e` files, `s` restore session, `G` lazygit, `c` config, `q` quit; `1`–`5` open a recent file |
-| `<C-p>` / `<C-f>` | find files / live grep (project) |
+| `<C-p>` / `<C-f>` | find files / live grep (the open file's whole repo) |
 | `\fg` `\fh` `\fr` `\fd` `\fs` `\fw` `\fk` | grep in cwd / help / recent files / diagnostics / symbols / word under cursor / **keymaps** |
 | `-` | **file browser** (oil) on the current file's folder: edit names and `:w` to rename, move, create, delete (to trash) |
 | `\fb` | the same file browser in a float, with a preview of the file under the cursor (`q` closes, `g?` help, `gp` toggles the preview, `<C-s>`/`<C-x>` open in split) |
