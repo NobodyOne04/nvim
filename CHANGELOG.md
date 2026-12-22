@@ -24,6 +24,7 @@
 
 ### Fixed
 - Rust files get a language server (rustup's rust-analyzer), so `gd`, `gpd` and `K` work there
+- Python tests run in the project's own `.venv`, not in the environment nvim was started from; a missing pytest names the environment
 - `make install` never runs its steps in parallel (`make -j` started nvim before it was installed); the Python REPL falls back to `python3` when `ipython` isn't installed (Codex audit)
 - Claude knows the file and line as soon as it connects, without moving the cursor first
 - Claude sees the line under the cursor, not just the file name

@@ -1,4 +1,34 @@
 -- Databases, REPL, remote editing, debugging, tests. All load only when used.
+
+-- what marks a Python project's folder, for finding its tests and its virtualenv
+local python_root = { "pyproject.toml", "setup.cfg", "setup.py", "pytest.ini", "tox.ini", "mypy.ini", ".venv", "venv", ".git" }
+
+-- The project's venv first: neotest-python prefers $VIRTUAL_ENV, which is the project nvim was started from.
+-- Without one, the adapter decides: $VIRTUAL_ENV, pipenv, poetry, uv, python3.
+local function project_python(root)
+	for _, venv in ipairs({ ".venv", "venv" }) do
+		local python = vim.fs.joinpath(root, venv, "bin", "python")
+		if vim.uv.fs_access(python, "X") then return { python } end
+	end
+	return require("neotest-python.base").get_python_command(root)
+end
+
+local function run_tests(target)
+	local file = vim.api.nvim_buf_get_name(0)
+	require("neotest").run.run(target)
+	-- only when asked to run, not while neotest looks for tests: this starts the project's python
+	require("nio").run(function()
+		local base = require("neotest-python.base")
+		local python = project_python(base.get_root(file) or vim.uv.cwd())
+		-- without nvim's folder on the path: a pytest.py there would answer for the project
+		local code = 'import sys; sys.path = [p for p in sys.path if p]; from importlib.util import find_spec; sys.exit(not find_spec("pytest"))'
+		if require("neotest.lib").process.run(vim.list_extend(vim.list_slice(python), { "-c", code })) == 0 then return end
+		vim.schedule(function()
+			vim.notify("pytest isn't installed in " .. table.concat(python, " "), vim.log.levels.ERROR, { title = "Tests" })
+		end)
+	end)
+end
+
 return {
 	{
 		"tpope/vim-dadbod",
@@ -85,7 +115,7 @@ return {
 		opts = {},
 	},
 
-	-- Python tests with pytest (ADR 0015). Finds the project's venv itself; pytest must be installed there.
+	-- Python tests with pytest (ADR 0015), run by the project's own .venv or venv; pytest must be installed there.
 	{
 		"nvim-neotest/neotest",
 		dependencies = {
@@ -94,16 +124,18 @@ return {
 			"nvim-lua/plenary.nvim",
 		},
 		keys = {
-			{ "<leader>Tn", function() require("neotest").run.run() end, ft = "python", desc = "Run nearest test" },
-			{ "<leader>Tf", function() require("neotest").run.run(vim.fn.expand("%")) end, ft = "python", desc = "Run file tests" },
-			{ "<leader>Ta", function() require("neotest").run.run(vim.fs.root(0, { "pyproject.toml", "pytest.ini", "setup.cfg", "tox.ini", ".git" }) or vim.uv.cwd()) end, ft = "python", desc = "Run all tests (project)" },
+			{ "<leader>Tn", function() run_tests() end, ft = "python", desc = "Run nearest test" },
+			{ "<leader>Tf", function() run_tests(vim.fn.expand("%")) end, ft = "python", desc = "Run file tests" },
+			{ "<leader>Ta", function() run_tests(vim.fs.root(0, { python_root }) or vim.uv.cwd()) end, ft = "python", desc = "Run all tests (project)" },
 			{ "<leader>Ts", function() require("neotest").summary.toggle() end, ft = "python", desc = "Toggle test summary" },
 			{ "<leader>To", function() require("neotest").output.open({ enter = true }) end, ft = "python", desc = "Test output" },
 		},
 		config = function()
+			-- the adapter's own list lacks tox.ini and .git: such a project would run in nvim's folder
+			require("neotest-python.base").get_root = require("neotest.lib").files.match_root_pattern(unpack(python_root))
 			require("neotest").setup({
 				adapters = {
-					require("neotest-python")({ runner = "pytest" }),
+					require("neotest-python")({ runner = "pytest", python = project_python }),
 				},
 				-- match the Nerd Font / Unicode glyphs used in autocmds.lua and lsp.lua
 				icons = {

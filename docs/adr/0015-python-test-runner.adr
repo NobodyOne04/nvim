@@ -11,7 +11,8 @@ Run pytest from the editor (nearest test, file, whole project) and jump through 
 - **Decision**: `nvim-neotest/neotest` with `nvim-neotest/neotest-python`, in `lua/plugins/tools.lua`, loaded by
   its keys in Python files. Its dependencies `nvim-nio` and `plenary.nvim` are already installed.
 - **pytest only**: `runner = "pytest"`. unittest-style classes still run, pytest collects them.
-- **Environment**: the adapter finds the project's own virtualenv; pytest has to be installed there. Never the
+- **Environment**: the project's own `.venv` or `venv`; without one, what the adapter finds (`$VIRTUAL_ENV`, pipenv, poetry,
+  uv, then `python3`). pytest has to be installed there, a missing one names the environment. Never the
   editor's python host (`python3_host_prog`, for molten only).
 - **Keys**, a new which-key group `\T` "test" (`\t` would make `\td` TODOs wait):
   `\Tn` nearest, `\Tf` file, `\Ta` all, `\Ts` summary, `\To` output of the test under the cursor.
