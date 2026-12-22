@@ -191,7 +191,6 @@ Tested on Arch (Neovim 0.12.6, upgrade from the previous config with `make sync`
 
 | Plugin | Why |
 |---|---|
-| `yamlls` + `b0o/SchemaStore.nvim` | completion and validation for Kubernetes, docker-compose, GitHub Actions YAML |
 | `ThePrimeagen/harpoon` (branch `harpoon2`) | pin 4–5 files and jump between them instantly |
 | `MeanderingProgrammer/render-markdown.nvim` | pretty markdown rendering in the buffer |
 | `mfussenegger/nvim-dap-python` | ready-made Python debugging for your dap setup (needs `debugpy`) |
