@@ -60,6 +60,9 @@ jobs:
       # Parsers are compiled with the tree-sitter CLI, which the runner does not have.
       - if: needs.changes.outputs.code == 'true'
         run: npm install -g tree-sitter-cli
+      # The runner's rust-analyzer is rustup's placeholder: it exits 1 until the component is there.
+      - if: needs.changes.outputs.code == 'true'
+        run: rustup component add rust-analyzer
       # Plugins are installed at the locked versions first (as `make sync` does), or the check
       # runs against no plugin manager.
       # Parser downloads from GitHub fail now and then while they compile; one retry rides them out.

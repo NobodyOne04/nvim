@@ -27,6 +27,7 @@
 - tmux navigation: Alt-h/j/k/l across nvim splits and tmux panes (#1)
 
 ### Fixed
+- CI installs rust-analyzer, which `make check` starts since it opens a `.rs` file
 - `\As` changes both ADRs or neither: a failed write no longer leaves a one-way link, unsaved edits are kept, and the ADR you started from is the one that changes
 - Rust files get a language server (rustup's rust-analyzer), so `gd`, `gpd` and `K` work there
 - Python tests run in the project's own `.venv`, not in the environment nvim was started from; a missing pytest names the environment
