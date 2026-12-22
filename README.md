@@ -70,6 +70,7 @@ Press `\` and wait to see every leader key.
 | `\E` | **file tree** sidebar (snacks explorer): git status and diagnostics per file; `l`/`h` open/close a folder, `H` hidden files, `]g`/`[g` next/previous change, `?` help. A view only: create, rename and delete files in oil (`-`) |
 | `\bb` | buffers |
 | `<Tab>` / `<S-Tab>` / `\e` | next / previous buffer / close buffer (**now keeps your splits**) |
+| `\m` / `\1`–`\4` | pin / unpin buffer, jump to buffer 1–4 (pinned ones first, kept in `\qs`) |
 | `s` | jump anywhere (mini.jump2d) |
 | `\y` | yank history |
 | `\cp` | copy the file's absolute path |
