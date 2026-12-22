@@ -30,6 +30,13 @@ telescope stays only for find and grep, loaded on first use.
 - **Consequences**: fewer plugins for more features, one look, faster start. snacks and oil
   are among the few `lazy = false` plugins ([0002](0002-lazy-nvim-pinned-and-lazy-loaded.adr)).
 
+- **Prettier browser** (2026-12-05): `\fb` opens oil in a rounded float (80% of the screen) titled with
+  the folder and the file under the cursor previewed on the right; split oil shows the folder as a
+  header line. `\E` opens snacks' explorer as a tree sidebar for looking around (git status,
+  diagnostics). It is a view only: its file actions (add, delete, rename, copy, move, paste) are
+  unmapped, so files change in one place, oil; its `explorer` module stays off, so oil still owns
+  directories. Its Alt-h is unmapped too, for smart-splits.
+
 ## Technologies and alternatives
 - Involved: snacks.nvim, oil.nvim, telescope.nvim, telescope-fzf-native, lazygit.
 - Alternatives: telescope-file-browser: kept telescope in the startup path.

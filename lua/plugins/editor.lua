@@ -52,19 +52,57 @@ return {
 		"stevearc/oil.nvim",
 		lazy = false, -- must be loaded to open directories (`nvim .`)
 		dependencies = { "nvim-tree/nvim-web-devicons" },
+		init = function()
+			-- the folder as a quiet header line, in split oil only (the float names it in its title)
+			-- (on window entry, not OilEnter: the header belongs to the window, and a loaded oil
+			-- buffer shown in a second window doesn't fire OilEnter again)
+			vim.api.nvim_create_autocmd("BufWinEnter", {
+				pattern = "oil://*",
+				callback = function(ev)
+					local win = vim.api.nvim_get_current_win()
+					local dir = require("oil").get_current_dir(ev.buf) or ""
+					local float = vim.api.nvim_win_get_config(win).relative ~= ""
+					local bar = float and "" or "%#OilWinbar# " .. vim.fn.fnamemodify(dir, ":~"):gsub("%%", "%%%%")
+					-- scope local, as oil does, so a file opened from here doesn't inherit the header
+					vim.api.nvim_set_option_value("winbar", bar, { scope = "local", win = win })
+				end,
+			})
+		end,
 		keys = {
 			{ "-", "<cmd>Oil<CR>", desc = "Open parent directory" },
-			{ "<leader>fb", function() require("oil").open_float() end, desc = "File browser" },
+			{
+				"<leader>fb",
+				function()
+					local oil = require("oil")
+					-- preview only when there is an entry: in an empty folder oil errors on it
+					oil.open_float(nil, nil, function()
+						if oil.get_cursor_entry() then oil.open_preview() end
+					end)
+				end,
+				desc = "File browser",
+			},
 		},
 		opts = {
 			default_file_explorer = true,
 			delete_to_trash = true, -- deleted lines go to the trash, not straight to oblivion
 			columns = { "icon" },
+			win_options = { cursorline = true },
 			view_options = {
 				show_hidden = true,
 				is_always_hidden = function(name) return name == ".." or name == ".git" end,
 			},
-			float = { padding = 3, max_width = 100, max_height = 32 },
+			float = {
+				padding = 3,
+				max_width = 0.8,
+				max_height = 0.8,
+				border = "rounded",
+				preview_split = "right", -- \fb opens with the file under the cursor previewed beside it
+				get_win_title = function(winid)
+					local dir = require("oil").get_current_dir(vim.api.nvim_win_get_buf(winid)) or ""
+					return " " .. vim.fn.fnamemodify(dir, ":~") .. " "
+				end,
+			},
+			preview_win = { win_options = { number = false, relativenumber = false, signcolumn = "no" } },
 			keymaps = {
 				-- keep your global keys working inside oil
 				["<C-p>"] = false, -- find files

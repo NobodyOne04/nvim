@@ -194,8 +194,26 @@ return {
 					hl.TreesitterContextLineNumber = { fg = dim, bg = raised }
 					hl.TreesitterContextBottom = { underline = true, sp = faint }
 					-- file browser
-					hl.OilDir = { fg = accent }
+					hl.OilDir = { fg = accent, bold = true }
 					hl.OilDirIcon = { fg = accent }
+					hl.OilHidden = { fg = mute } -- dotfiles: readable, one step back
+					hl.OilLink = { fg = c.purple }
+					hl.OilWinbar = { fg = mute, italic = true }
+					hl.OilEmpty = { fg = faint } -- the placeholder in an empty folder
+					-- pending edits before :w: new green, delete red, move/rename cyan
+					hl.OilCreate = { fg = c.green, bold = true }
+					hl.OilDelete = { fg = danger, bold = true }
+					hl.OilMove = { fg = accent, bold = true }
+					hl.OilCopy = { fg = accent }
+					-- tree sidebar (snacks explorer, \E)
+					hl.SnacksPickerDirectory = { fg = accent }
+					hl.SnacksPickerTree = { fg = faint }
+					hl.SnacksPickerPathHidden = { fg = mute }
+					hl.SnacksPickerPathIgnored = { fg = dim, italic = true }
+					hl.SnacksPickerGitStatusModified = { fg = c.yellow }
+					hl.SnacksPickerGitStatusAdded = { fg = c.green }
+					hl.SnacksPickerGitStatusUntracked = { fg = c.green }
+					hl.SnacksPickerGitStatusDeleted = { fg = danger }
 					-- indent guides
 					hl.IblIndent = { fg = faint, nocombine = true }
 					hl.IblScope = { fg = dim, nocombine = true }
@@ -219,6 +237,8 @@ return {
 			{ "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
 			{ "<leader>gl", function() Snacks.lazygit.log_file() end, desc = "Git history of this file" },
 			{ "<leader>n", function() Snacks.notifier.show_history() end, desc = "Notification history" },
+			-- tree sidebar to look around (git status, diagnostics); oil (-) stays for editing files
+			{ "<leader>E", function() Snacks.explorer() end, desc = "File tree (sidebar)" },
 			{ "]]", function() Snacks.words.jump(vim.v.count1) end, desc = "Next use of this word (LSP)" },
 			{ "[[", function() Snacks.words.jump(-vim.v.count1) end, desc = "Previous use of this word (LSP)" },
 		},
@@ -226,7 +246,29 @@ return {
 			bigfile = { enabled = true }, -- huge files open fast (heavy features off)
 			input = { enabled = true }, -- rename & other prompts in a small box at the cursor
 			notifier = { enabled = true, style = "compact", timeout = 3000 },
-			picker = { enabled = true, ui_select = true }, -- code actions & choices in a picker
+			picker = {
+				enabled = true,
+				ui_select = true, -- code actions & choices in a picker
+				sources = {
+					-- `explorer` module stays off: oil owns directories (`nvim .`), this is only the \E tree
+					explorer = {
+						hidden = true,
+						exclude = { "**/.git" }, -- a bare ".git" also hides files like notes.git
+						layout = { layout = { width = 32 } },
+						win = {
+							list = {
+								keys = {
+									-- a view only: files are created, renamed, moved and deleted in oil (-)
+									["a"] = false, ["d"] = false, ["r"] = false,
+									["c"] = false, ["m"] = false, ["p"] = false,
+									["<a-h>"] = false, -- Alt-h moves to the split/tmux pane (smart-splits); H toggles hidden
+								},
+							},
+							input = { keys = { ["<a-h>"] = false } },
+						},
+					},
+				},
+			},
 			words = { enabled = true }, -- highlight other uses of the word under the cursor
 			lazygit = { configure = true },
 			styles = {
