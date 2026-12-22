@@ -5,6 +5,7 @@
 ### Added
 - Python tests (neotest, pytest): `\Tn` nearest, `\Tf` file, `\Ta` all, `\Ts` summary, `\To` output; run `make sync` once to install it
 - YAML: completion, checks against known schemas (GitHub Actions, compose, ...) and `\cf` formatting, through yaml-language-server; run `make lsp` once to install it
+- `\m` pins a file to the front of the buffer line, `\1`-`\4` jump to the first four; pins come back with the session (`\qs`)
 - File browser: `\fb` is a larger rounded float with the folder as its title and a live preview; split oil shows the folder in a header line; `\E` opens a file tree sidebar
 - Claude split: Alt-h/j/k/l leave it while typing (terminal mode, every terminal), Alt-q scrolls its output in Normal mode; Esc goes to Claude
 - `\ak` asks Claude inline: type a request about the cursor line or selection without leaving the buffer

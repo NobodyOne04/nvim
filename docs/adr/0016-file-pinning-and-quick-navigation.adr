@@ -1,0 +1,26 @@
+# 0016. Pin files with bufferline and jump to them by number
+
+- Status: Accepted
+- Date: 2026-12-23
+
+Pin the few files of the current task and jump to them with one key, using bufferline, which is already installed.
+Replaces the first draft's idea of adding Harpoon.
+
+## Technical details
+- **Problem**: `<Tab>` walks through every open buffer, and Telescope needs typing. Neither keeps a short list I chose.
+- **Decision**: bufferline pins a buffer and keeps pinned ones first, so the numbers stay put:
+  - `\m` pins or unpins this file (`:BufferLineTogglePin`);
+  - `\1` to `\4` go to the first four buffers in the line (`:BufferLineGoToBuffer N`), the pinned ones first.
+- **Per project, kept across restarts**: bufferline saves the pins in the global `BufferlinePinnedBuffers`. Adding
+  `globals` to `sessionoptions` (`lua/config/options.lua`) puts it in the folder's session, and `\qs` brings it back
+  ([0007](0007-snacks-and-oil-for-ui-and-files.adr) and persistence stay as they are).
+- **Tested 2026-12-23, headless**: a pinned file is back, pinned and in slot 1, after saving and loading a session.
+- **Keys**: `\m` and `\1` to `\4` are free in Neovim. tmux and Ghostty don't see leader keys.
+- **Consequences**: no new plugin. Pins only return with `\qs`, not in a fresh nvim. With fewer than four pins,
+  the other numbers reach unpinned buffers. `globals` also saves other plugins' globals named like `MyVar`.
+
+## Technologies and alternatives
+- Involved: bufferline.nvim, persistence.nvim.
+- Alternatives:
+  - Harpoon 2: pins without a session and remembers the cursor line, for one more plugin and a second list of files.
+  - Vim's global marks (`mA`, `'A`): built in, but not per project.

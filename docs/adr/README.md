@@ -19,3 +19,4 @@ Decisions behind this config. Format and statuses: [0001](0001-record-decisions-
 | [0013](0013-claude-code-in-the-editor.adr) | Claude Code in the editor: claudecode.nvim next to Copilot | Accepted |
 | [0014](0014-yaml-language-support.adr) | YAML: yaml-language-server with its own schema catalogue | Accepted |
 | [0015](0015-python-test-runner.adr) | Run Python tests from the editor: neotest, pytest only | Accepted |
+| [0016](0016-file-pinning-and-quick-navigation.adr) | Pin files with bufferline, jump to them by number | Accepted |

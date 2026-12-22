@@ -60,6 +60,7 @@ opt.splitkeep = "screen"        -- text stays put when a split or list opens bel
 opt.confirm = true              -- ask instead of failing on :q with changes
 opt.inccommand = "split"        -- :%s/old/new previews every change in a split
 opt.virtualedit = "block"       -- block selections can go past the end of short lines
+opt.sessionoptions:append("globals") -- keeps bufferline's pinned buffers across sessions (\qs)
 
 -- timing
 opt.updatetime = 100
