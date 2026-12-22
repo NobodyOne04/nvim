@@ -1,5 +1,5 @@
 -- Language servers (installed by mason), keymaps, formatting.
-local servers = { "pyright", "ts_ls", "lua_ls", "bashls", "gopls" }
+local servers = { "pyright", "ts_ls", "lua_ls", "bashls", "gopls", "yamlls" }
 
 return {
 	{

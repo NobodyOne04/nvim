@@ -23,7 +23,7 @@ make install
 | `make tools` | ripgrep, fd, fzf, git, a C compiler, tree-sitter CLI, node, go, python, lazygit and the formatters (pacman / brew / apt / dnf) |
 | `make link` | links this repo to `~/.config/nvim`; an existing config is moved to `~/.config/nvim.bak-<date>`, never deleted |
 | `make sync` | installs plugins at the versions in `lazy-lock.json`, removes plugins the config no longer uses, fetches blink.cmp's fuzzy matcher |
-| `make lsp` | installs pyright, lua_ls, bashls, ts_ls, gopls and goimports with mason (Rust uses rustup's `rust-analyzer`, per toolchain: `rustup component add rust-analyzer` in the project, or with `--toolchain <name>`) |
+| `make lsp` | installs pyright, lua_ls, bashls, ts_ls, gopls, yamlls and goimports with mason (Rust uses rustup's `rust-analyzer`, per toolchain: `rustup component add rust-analyzer` in the project, or with `--toolchain <name>`) |
 | `make notebook` | Jupyter support: a Python venv for molten at `/opt/archminimal/plugins/nvim/python-host` (pynvim, jupyter_client) and the `jupytext` CLI (`uv tool`) |
 
 Updating an existing install: `git pull && make sync`.
@@ -192,7 +192,6 @@ Tested on Arch (Neovim 0.12.6, upgrade from the previous config with `make sync`
 
 | Plugin | Why |
 |---|---|
-| `yamlls` + `b0o/SchemaStore.nvim` | completion and validation for Kubernetes, docker-compose, GitHub Actions YAML |
 | `ThePrimeagen/harpoon` (branch `harpoon2`) | pin 4–5 files and jump between them instantly |
 | `MeanderingProgrammer/render-markdown.nvim` | pretty markdown rendering in the buffer |
 | `mfussenegger/nvim-dap-python` | ready-made Python debugging for your dap setup (needs `debugpy`) |
