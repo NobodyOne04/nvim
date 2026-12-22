@@ -88,6 +88,7 @@ Press `\` and wait to see every leader key.
 | `gl` | diagnostics for the line |
 | `\cf` or `:Format` | format |
 | `\ct` | toggle the sticky function header |
+| `\cm` | toggle rendered Markdown in this buffer (works in `.adr` files too) |
 | `\xx` `\xb` `\xr` | diagnostics list (project / buffer), references (trouble) |
 | `]h` `[h` `\hp` `\hs` `\hr` `\hb` | next/prev git hunk, preview, stage, reset, blame |
 | `\db` | database UI |
