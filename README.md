@@ -58,7 +58,8 @@ scripts/                  install-tools.sh, mason-install.lua, blink-fuzzy.lua
 ## Keys
 
 Leader is `\` (as before; it was never set explicitly). For Space, change `mapleader` in `init.lua`.
-Press `\` and wait to see every leader key.
+Press `\` and wait to see every leader key; `\fk` searches all of them. `<M-x>` is Alt+x. This table lists every key
+the config sets (`make check` fails when one is missing) and the defaults of the plugins worth knowing.
 
 | Keys | Action |
 |---|---|
@@ -70,13 +71,21 @@ Press `\` and wait to see every leader key.
 | `\E` | **file tree** sidebar (snacks explorer): git status and diagnostics per file; `l`/`h` open/close a folder, `H` hidden files, `]g`/`[g` next/previous change, `?` help. A view only: create, rename and delete files in oil (`-`) |
 | `\bb` | buffers |
 | `<Tab>` / `<S-Tab>` / `\e` | next / previous buffer / close buffer (**now keeps your splits**) |
-| `\m` / `\1`–`\4` | pin / unpin buffer, jump to buffer 1–4 (pinned ones first, kept in `\qs`) |
+| `\m` / `\1` `\2` `\3` `\4` | pin / unpin buffer, jump to buffer 1–4 (pinned ones first, kept in `\qs`) |
 | `s` | jump anywhere (mini.jump2d) |
+| `<M-h>` `<M-j>` `<M-k>` `<M-l>` | move to the split or tmux pane on the left / below / above / right |
+| `<M-H>` `<M-J>` `<M-K>` `<M-L>` | resize the split in that direction (Alt+Shift) |
+| `y` `p` `P` | copy, paste after / before; every copy is kept for `\y` |
 | `\y` | yank history |
 | `\cp` | copy the file's absolute path |
 | `\td` | TODOs |
 | `\rp` / `\rw` | **search & replace in the project** (grug-far; in visual mode `\rp` uses the selection) / for the word under the cursor |
 | `\u` | **undo tree** (Neovim 0.12, built in) |
+| `ys` `cs` `ds` / `S` (visual) | **surround**: add (`ysiw"`), change (`cs"'`), delete (`ds"`) / around the selection |
+| `gcc` / `gc` | comment the line / a motion or the selection |
+| `<` `>` (visual) | indent left / right and keep the selection |
+| `<C-n>` / `<C-Down>` `<C-Up>` / `\\A` | **several cursors**: on the word, again for its next use / add one below / above / on every use of the word |
+| `af` `if` `aa` `ia` `aq` `iq` `ab` `ib` | text objects after `d`, `c`, `y`, `v`: function call, argument, quotes, brackets (`a` around, `i` inside) |
 | `za` `zc` `zo` `zM` `zR` | **folds** by syntax: toggle / close / open / close all / open all |
 | `\gg` / `\gl` | **lazygit** in a float / git history of this file |
 | `\qs` / `\ql` / `\qd` | **restore session** for this folder / last session / don't save this one |
@@ -84,15 +93,16 @@ Press `\` and wait to see every leader key.
 | `gd` `gD` `K` | definition / declaration / hover (every language server) |
 | `\rn` `\ca` `\ch` | rename (in a small box at the cursor) / code action (in a picker) / toggle inlay hints |
 | `]]` `[[` | **next / previous use** of the word under the cursor (all uses are highlighted) |
-| `gpd` `gpi` `gpr` `gP` | peek definition / implementation / references, close previews |
+| `gpd` `gpi` `gpr` `gpt` `gpD` `gP` | peek definition / implementation / references / type / declaration, close previews |
 | `gl` | diagnostics for the line |
 | `\cf` or `:Format` | format |
 | `\ct` | toggle the sticky function header |
 | `\cm` | toggle rendered Markdown in this buffer (works in `.adr` files too) |
 | `\xx` `\xb` `\xr` | diagnostics list (project / buffer), references (trouble) |
 | `]h` `[h` `\hp` `\hs` `\hr` `\hb` | next/prev git hunk, preview, stage, reset, blame |
+| `co` `ct` `cb` `c0` / `]x` `[x` | in a **merge conflict**: keep ours / theirs / both / none; next / previous conflict |
 | `\db` | database UI |
-| `\sc` `\sf` `\sl` `\sq` `\cl` | send motion/selection / file / line to the REPL, quit, clear |
+| `\sc` `\sf` `\sl` `\s<cr>` / `\s<space>` `\sq` `\cl` | send motion or selection / file / line / Enter to the REPL; interrupt, quit, clear it |
 | `]j` `[j` `\j…` `ij` `aj` | Jupyter cells: next / previous, run and more (see [Jupyter notebooks](#jupyter-notebooks)), select a cell |
 | `\Af` | **ADRs** (`.adr`, opened as markdown): pick one, showing status and title |
 | `gd` `gpd` `]A` `[A` `\Aa` `\Ar` `\Ad` `\As` | in an ADR: open / peek (float) the linked ADR under the cursor; next / previous ADR; set status to Accepted / Rejected / Deprecated / Superseded (asks which ADR replaces it, links both). Only a **Proposed** ADR can change |
@@ -102,6 +112,7 @@ Press `\` and wait to see every leader key.
 | `<C-d>` `<C-u>` | 10 lines down / up and recenter |
 | `<C-h>` `<C-l>` | scroll 10 columns left / right |
 | `<Esc>` | clear search highlight |
+| `q` | close a helper window (help, quickfix, man, notifications, undo tree, search & replace) |
 | completion | `<C-n>` `<C-p>` select, `<CR>` confirm, `<C-Space>` open / docs, `<C-e>` close, `<C-b>` `<C-f>` scroll docs, `<C-l>` `<C-h>` jump in snippets, `<C-k>` signature |
 | Copilot | `<Tab>` accepts, `<M-]>` `<M-[>` next / previous suggestion, `\ai` toggle inline hints |
 | `\ac` `\af` `\ar` `\am` | **Claude Code**: toggle / focus the Claude split, resume a session, pick the model |

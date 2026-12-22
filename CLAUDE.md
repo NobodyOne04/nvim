@@ -41,8 +41,11 @@ which-key's `spec` in `ui.lua`.
 - **Both OSes:** `vim.fn.has("mac")`; the OS logo logic is in `ui.lua` (`detect_os`).
 - **Plugin options get renamed upstream** and old keys are silently ignored (smart-splits `at_edge` was
   ignored for weeks). After adding or updating a plugin, look at `:checkhealth <plugin>`.
-- Plugin changes: commit `lazy-lock.json` with them. New/changed key: update the README keys table in the
-  same commit. Comment the why, briefly.
+- Plugin changes: commit `lazy-lock.json` with them.
+- **Every hotkey is in the README keys table.** New, changed or removed key: update the table in the same commit.
+  `scripts/test/readme-keys.lua` (in `make check`) fails on a key of ours that is missing; it can't see the defaults a
+  plugin sets by itself (surround, git-conflict, goto-preview, ...), so look those up and add the useful ones by hand.
+- Comment the why, briefly.
 
 ## Test
 

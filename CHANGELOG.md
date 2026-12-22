@@ -13,6 +13,7 @@
 - Claude Code in nvim (claudecode.nvim): `\a` keys to send code, review its diffs; `\ai` toggles Copilot hints
 - ADR files: `gd` on a link opens the ADR it points to, `gpd` peeks it in a float
 - ADR files (`.adr`) get a green gavel icon in the file browser, picker and buffer tabs
+- README: every hotkey, including the split, surround, multi-cursor and merge-conflict keys; `make check` fails when one is missing
 - Decision records in `docs/adr/`: twelve ADRs for the config's existing decisions
 - ADR files (`.adr`): markdown highlighting, a picker, `]A`/`[A` between them, keys to decide a Proposed ADR, coloured status
 - `make check` loads every plugin and opens a file per language; plugin errors fail it
