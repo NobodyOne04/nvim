@@ -50,7 +50,7 @@ lua/plugins/editor.lua    telescope, oil, yanky, jump2d, surround, autopairs, gu
 lua/plugins/coding.lua    completion (blink.cmp), lazydev, Copilot
 lua/plugins/lsp.lua       mason, servers, LSP keymaps, goto-preview, formatting
 lua/plugins/treesitter.lua parsers, syntax folds, sticky function header
-lua/plugins/tools.lua     dadbod, iron, distant, dap
+lua/plugins/tools.lua     dadbod, iron, distant, dap, neotest
 lua/plugins/notebook.lua  Jupyter: jupytext, molten, image.nvim
 scripts/                  install-tools.sh, mason-install.lua, blink-fuzzy.lua
 ```
@@ -96,6 +96,7 @@ Press `\` and wait to see every leader key.
 | `gd` `gpd` `]A` `[A` `\Aa` `\Ar` `\Ad` `\As` | in an ADR: open / peek (float) the linked ADR under the cursor; next / previous ADR; set status to Accepted / Rejected / Deprecated / Superseded (asks which ADR replaces it, links both). Only a **Proposed** ADR can change |
 | `\du` `\bp` `F5` `F10` `F11` `F12` | debug UI, breakpoint, continue, step over / into / out |
 | `\dt` `\dl` | Go: debug the test under the cursor / the last one (delve, installed by `make lsp`) |
+| `\Tn` `\Tf` `\Ta` `\Ts` `\To` | Python: run nearest test / current file / whole project, toggle summary, test output (`pytest` must be installed in the project) |
 | `<C-d>` `<C-u>` | 10 lines down / up and recenter |
 | `<C-h>` `<C-l>` | scroll 10 columns left / right |
 | `<Esc>` | clear search highlight |
@@ -195,7 +196,6 @@ Tested on Arch (Neovim 0.12.6, upgrade from the previous config with `make sync`
 | `ThePrimeagen/harpoon` (branch `harpoon2`) | pin 4–5 files and jump between them instantly |
 | `MeanderingProgrammer/render-markdown.nvim` | pretty markdown rendering in the buffer |
 | `mfussenegger/nvim-dap-python` | ready-made Python debugging for your dap setup (needs `debugpy`) |
-| `nvim-neotest/neotest` + `neotest-python` | run and see tests from the editor |
 | Neovim 0.12 `ui2` | new message UI without "Press ENTER"; experimental, and in testing it dropped keystrokes typed while messages arrived, so it's off |
 
 ## Earlier review (November 2026)
