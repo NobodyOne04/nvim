@@ -498,6 +498,7 @@ return {
 				{ "<leader>q", group = "session" },
 				{ "<leader>a", group = "ai" },
 				{ "<leader>A", group = "adr" },
+				{ "<leader>T", group = "test" },
 			},
 		},
 	},

@@ -1,0 +1,27 @@
+# 0015. Run Python tests from Neovim
+
+- Status: Accepted
+- Date: 2026-12-23
+
+Run pytest from the editor (nearest test, file, whole project) and jump through the failures, with neotest.
+
+## Technical details
+- **Problem**: Python has a language server and formatting, but no test runner. (The first draft said Python debugging
+  exists too: it doesn't, only Go has a debug adapter in `lua/plugins/tools.lua`.)
+- **Decision**: `nvim-neotest/neotest` with `nvim-neotest/neotest-python`, in `lua/plugins/tools.lua`, loaded by
+  its keys in Python files. Its dependencies `nvim-nio` and `plenary.nvim` are already installed.
+- **pytest only**: `runner = "pytest"`. unittest-style classes still run, pytest collects them.
+- **Environment**: the adapter finds the project's own virtualenv; pytest has to be installed there. Never the
+  editor's python host (`python3_host_prog`, for molten only).
+- **Keys**, a new which-key group `\T` "test" (`\t` would make `\td` TODOs wait):
+  `\Tn` nearest, `\Tf` file, `\Ta` all, `\Ts` summary, `\To` output of the test under the cursor.
+- **make check**: loading the plugins and opening a `.py` file, which it does already. No test suite in this repo.
+- **Consequences**: two more plugins, the largest addition of the four ADRs.
+- **Checked before building**: neotest-python finds tests, runs them in the project's virtualenv and marks the failing line
+  with nvim-treesitter on the `main` branch ([0005](0005-nvim-treesitter-main-branch.adr)).
+- **Not here**: debugging a Python test needs `debugpy` and nvim-dap-python, its own ADR.
+
+## Technologies and alternatives
+- Involved: neotest, neotest-python, the project's pytest.
+- Alternatives:
+  - `pytest` in a tmux pane: nothing to install, no jump from failure to code. The fallback.

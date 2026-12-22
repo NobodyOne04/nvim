@@ -1,4 +1,4 @@
--- Databases, REPL, remote editing, debugging. All load only when used.
+-- Databases, REPL, remote editing, debugging, tests. All load only when used.
 return {
 	{
 		"tpope/vim-dadbod",
@@ -83,5 +83,37 @@ return {
 			{ "<leader>dl", function() require("dap-go").debug_last_test() end, ft = "go", desc = "Debug last Go test" },
 		},
 		opts = {},
+	},
+
+	-- Python tests with pytest (ADR 0015). Finds the project's venv itself; pytest must be installed there.
+	{
+		"nvim-neotest/neotest",
+		dependencies = {
+			"nvim-neotest/neotest-python",
+			"nvim-neotest/nvim-nio",
+			"nvim-lua/plenary.nvim",
+		},
+		keys = {
+			{ "<leader>Tn", function() require("neotest").run.run() end, ft = "python", desc = "Run nearest test" },
+			{ "<leader>Tf", function() require("neotest").run.run(vim.fn.expand("%")) end, ft = "python", desc = "Run file tests" },
+			{ "<leader>Ta", function() require("neotest").run.run(vim.fs.root(0, { "pyproject.toml", "pytest.ini", "setup.cfg", "tox.ini", ".git" }) or vim.uv.cwd()) end, ft = "python", desc = "Run all tests (project)" },
+			{ "<leader>Ts", function() require("neotest").summary.toggle() end, ft = "python", desc = "Toggle test summary" },
+			{ "<leader>To", function() require("neotest").output.open({ enter = true }) end, ft = "python", desc = "Test output" },
+		},
+		config = function()
+			require("neotest").setup({
+				adapters = {
+					require("neotest-python")({ runner = "pytest" }),
+				},
+				-- match the Nerd Font / Unicode glyphs used in autocmds.lua and lsp.lua
+				icons = {
+					passed = "",
+					failed = "",
+					running = "◐",
+					skipped = "○",
+					unknown = "",
+				},
+			})
+		end,
 	},
 }
