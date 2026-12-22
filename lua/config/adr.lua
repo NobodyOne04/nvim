@@ -39,6 +39,8 @@ function M.list()
 	else
 		files = vim.fn.glob(vim.fn.expand("%:p:h") .. "/*.adr", false, true)
 	end
+	-- git still lists a tracked file that was deleted but not committed
+	files = vim.tbl_filter(function(f) return vim.fn.filereadable(f) == 1 end, files)
 	table.sort(files, function(a, b) return vim.fs.basename(a) < vim.fs.basename(b) end)
 	return files
 end
@@ -85,28 +87,87 @@ local function link(from_file, to_file)
 	return ("[%s](%s)"):format(vim.fs.basename(to_file):match("^%d+") or vim.fs.basename(to_file), rel)
 end
 
--- "- Supersedes: …" in the replacing ADR, right after its Date line; that ADR's status is untouched
-local function add_supersedes(new_file, old_file)
-	local lines = vim.fn.readfile(new_file)
-	local entry = link(new_file, old_file)
+-- the replacing ADR with "- Supersedes: …" right after its Date line; its status is untouched
+local function with_supersedes(lines, entry)
+	lines = vim.list_slice(lines)
+	local at = 0
 	for i, l in ipairs(lines) do
 		if l:match("^%- Supersedes:") then
 			if not l:find(entry, 1, true) then lines[i] = l .. ", " .. entry end
-			return vim.fn.writefile(lines, new_file)
+			return lines
 		end
-	end
-	local at = 0
-	for i, l in ipairs(lines) do
 		if l:match("^%- Date:") or l:match("^%- Status:") then at = i end
 	end
 	table.insert(lines, at + 1, "- Supersedes: " .. entry)
-	vim.fn.writefile(lines, new_file)
-	local nbuf = vim.fn.bufnr(new_file)
-	if nbuf ~= -1 then vim.api.nvim_buf_call(nbuf, function() vim.cmd("checktime") end) end
+	return lines
+end
+
+local function get(buf) return vim.api.nvim_buf_get_lines(buf, 0, -1, false) end
+
+-- touch only the lines that differ: replacing the rest too would drop the marks on them
+local function put(buf, new)
+	local old, first, last = get(buf), 1, 0
+	while first <= math.min(#old, #new) and old[first] == new[first] do first = first + 1 end
+	while last < math.min(#old, #new) - first + 1 and old[#old - last] == new[#new - last] do last = last + 1 end
+	vim.api.nvim_buf_set_lines(buf, first - 1, #old - last, false, vim.list_slice(new, first, #new - last))
+end
+
+-- replace the text and :write it; if that didn't reach the disk the buffer is put back. Returns ok, error
+local function save(buf, lines)
+	local before, modified, confirm = get(buf), vim.bo[buf].modified, vim.o.confirm
+	local file = vim.api.nvim_buf_get_name(buf)
+	local function disk() return select(2, pcall(vim.fn.readfile, file)) end
+	local on_disk = disk()
+	vim.o.confirm = false -- fail instead of asking, half way through a pair of files
+	local ok, err = pcall(function()
+		put(buf, lines)
+		vim.api.nvim_buf_call(buf, function() vim.cmd("silent write") end)
+		assert(not vim.bo[buf].modified, "not written")
+	end)
+	vim.o.confirm = confirm
+	-- an autocmd can fail after the write: then the file has the new text, and that is what counts
+	ok = ok or vim.deep_equal(disk(), lines)
+	if not ok and vim.api.nvim_buf_is_valid(buf) then
+		pcall(put, buf, before)
+		vim.bo[buf].modified = modified or not vim.deep_equal(disk(), on_disk)
+	end
+	return ok, err
+end
+
+-- both ADRs or neither: the replacement first, so when it can't be written nothing has changed yet
+-- `tick`: the state of the first ADR that `lines` was made from
+local function supersede(buf, lines, tick, this, choice)
+	local ERROR = vim.log.levels.ERROR
+	if vim.fn.filereadable(choice) == 0 then return notify("nothing changed: can't read " .. choice, ERROR) end
+	local nbuf = vim.fn.bufadd(choice)
+	vim.fn.bufload(nbuf)
+	vim.cmd("silent! checktime " .. nbuf)
+	if vim.bo[nbuf].modified then return notify("nothing changed: unsaved edits in " .. choice, ERROR) end
+	if vim.bo[nbuf].readonly or vim.bo[buf].readonly then
+		return notify("nothing changed: read-only: " .. (vim.bo[buf].readonly and this or choice), ERROR)
+	end
+
+	local before = get(nbuf)
+	local ok, err = save(nbuf, with_supersedes(before, link(choice, this)))
+	if not ok then return notify(("nothing changed: can't write %s (%s)"):format(choice, err), ERROR) end
+	local written = get(nbuf)
+	if vim.api.nvim_buf_is_loaded(buf) and vim.api.nvim_buf_get_name(buf) == this
+		and vim.api.nvim_buf_get_changedtick(buf) == tick then
+		ok, err = save(buf, lines)
+	else
+		ok, err = false, "it was edited meanwhile"
+	end
+	if ok then return true end
+
+	-- undo the first write, unless someone else has changed that file since
+	vim.cmd("silent! checktime " .. nbuf)
+	local same = not vim.bo[nbuf].modified and vim.deep_equal(get(nbuf), written)
+	if same and save(nbuf, before) then return notify(("nothing changed: can't write %s (%s)"):format(this, err), ERROR) end
+	notify(("can't write %s (%s)\n%s already says it supersedes it: remove that link, or try again"):format(this, err, choice), ERROR)
 end
 
 function M.set_status(status)
-	local buf = 0
+	local buf = vim.api.nvim_get_current_buf()
 	local row, line = find_line(buf, "^%- Status:")
 	if not row then return notify("no '- Status:' line in this file", vim.log.levels.ERROR) end
 	local current = line:match("^%- Status:%s*(%a+)")
@@ -114,27 +175,39 @@ function M.set_status(status)
 		return notify(("status is %s; only Proposed ADRs can be changed"):format(current or "?"), vim.log.levels.WARN)
 	end
 
-	local function apply(text)
-		vim.api.nvim_buf_set_lines(buf, row - 1, row, false, { "- Status: " .. text })
+	local function decided(text)
+		local lines = get(buf)
+		lines[row] = "- Status: " .. text
 		-- the date records when it was decided
 		local drow = find_line(buf, "^%- Date:")
-		if drow then vim.api.nvim_buf_set_lines(buf, drow - 1, drow, false, { "- Date: " .. os.date("%Y-%m-%d") }) end
-		vim.cmd("silent write")
-		M.decorate(vim.api.nvim_get_current_buf())
-		notify("status: " .. status)
+		if drow then lines[drow] = "- Date: " .. os.date("%Y-%m-%d") end
+		return lines
 	end
 
-	if status ~= "Superseded" then return apply(status) end
+	if status ~= "Superseded" then
+		local ok, err = save(buf, decided(status))
+		if not ok then return notify("not saved: " .. err, vim.log.levels.ERROR) end
+		M.decorate(buf)
+		return notify("status: " .. status)
+	end
 
-	local this = vim.api.nvim_buf_get_name(buf)
+	local this, tick = vim.api.nvim_buf_get_name(buf), vim.api.nvim_buf_get_changedtick(buf)
 	local others = vim.tbl_filter(function(f) return f ~= this end, M.list())
 	vim.ui.select(others, {
 		prompt = "Superseded by",
 		format_item = function(f) return vim.fs.basename(f) end,
 	}, function(choice)
 		if not choice then return end
-		apply("Superseded by " .. link(this, choice))
-		add_supersedes(choice, this)
+		-- the picker is asynchronous: the file may have been closed, renamed, edited or reloaded meanwhile
+		if vim.api.nvim_buf_is_loaded(buf) then vim.cmd("silent! checktime " .. buf) end
+		if not vim.api.nvim_buf_is_loaded(buf) or vim.api.nvim_buf_get_name(buf) ~= this
+			or vim.api.nvim_buf_get_changedtick(buf) ~= tick then
+			return notify("nothing changed: this ADR was edited while you were choosing", vim.log.levels.WARN)
+		end
+		if supersede(buf, decided("Superseded by " .. link(this, choice)), tick, this, choice) then
+			M.decorate(buf)
+			notify("status: Superseded")
+		end
 	end)
 end
 

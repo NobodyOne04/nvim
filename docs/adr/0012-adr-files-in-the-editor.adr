@@ -24,7 +24,7 @@ in-repo module that only lets Proposed ADRs change status.
     when the current status is `Proposed`; otherwise a warning and nothing changes. The
     `- Date:` line becomes today. Superseded asks for the replacing ADR, writes
     `Superseded by [NNNN](file)` and adds `- Supersedes:` after the other ADR's Date line,
-    leaving its status untouched.
+    leaving its status untouched. Both files are written or neither.
 - **UI**: which-key group `\A` = "adr"; nvim-web-devicons gives `.adr` a green gavel
   (`#c3e88d`), matching eza in the zsh repo.
 - **Consequences**: least code for full Markdown support plus the ADR workflow, synced with

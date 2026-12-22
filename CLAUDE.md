@@ -49,6 +49,7 @@ which-key's `spec` in `ui.lua`.
 ```sh
 make check      # 1) plain start  2) scripts/check.lua: every plugin loaded + one file per language;
                 #    errors fail (it captures vim.notify, which is silent headless)
+                #    and scripts/test/*.lua: asserts for the config's own logic
 make startup    # 5 timed starts
 nvim --headless "+checkhealth <name>" "+w! /path/out.txt" +qa!   # health report to a file
 ```
