@@ -22,8 +22,15 @@ au({ "FocusGained", "BufEnter", "CursorHold", "TermLeave" }, {
 	end,
 })
 
--- keep splits even when the terminal is resized
-au("VimResized", { group = group, command = "tabdo wincmd =" })
+-- keep splits even when the terminal is resized, in every tab, without leaving the current one
+au("VimResized", {
+	group = group,
+	callback = function()
+		for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+			vim.api.nvim_win_call(vim.api.nvim_tabpage_get_win(tab), function() vim.cmd("wincmd =") end)
+		end
+	end,
+})
 
 
 -- cursor line only in the focused window, so it's clear which split is active
