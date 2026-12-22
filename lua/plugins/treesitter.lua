@@ -7,7 +7,7 @@
 local parsers = {
 	"bash", "css", "csv", "diff", "dockerfile", "git_config", "git_rebase", "gitcommit", "gitignore",
 	"go", "gomod", "gosum", "gowork", "hcl", "html", "ini", "javascript", "json", "lua", "luadoc",
-	"make", "markdown", "markdown_inline", "python", "qmljs", "query", "regex", "requirements", "sql",
+	"make", "markdown", "markdown_inline", "python", "qmljs", "query", "regex", "requirements", "rust", "sql",
 	"ssh_config", "terraform", "toml", "tsx", "typescript", "vim", "vimdoc", "xml", "yaml",
 }
 local supported = vim.fn.has("nvim-0.12") == 1
