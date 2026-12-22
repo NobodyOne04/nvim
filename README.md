@@ -66,7 +66,8 @@ Press `\` and wait to see every leader key.
 | `<C-p>` / `<C-f>` | find files / live grep (project) |
 | `\fg` `\fh` `\fr` `\fd` `\fs` `\fw` `\fk` | grep in cwd / help / recent files / diagnostics / symbols / word under cursor / **keymaps** |
 | `-` | **file browser** (oil) on the current file's folder: edit names and `:w` to rename, move, create, delete (to trash) |
-| `\fb` | the same file browser in a float (`q` closes, `g?` help, `gp` preview, `<C-s>`/`<C-x>` open in split) |
+| `\fb` | the same file browser in a float, with a preview of the file under the cursor (`q` closes, `g?` help, `gp` toggles the preview, `<C-s>`/`<C-x>` open in split) |
+| `\E` | **file tree** sidebar (snacks explorer): git status and diagnostics per file; `l`/`h` open/close a folder, `H` hidden files, `]g`/`[g` next/previous change, `?` help. A view only: create, rename and delete files in oil (`-`) |
 | `\bb` | buffers |
 | `<Tab>` / `<S-Tab>` / `\e` | next / previous buffer / close buffer (**now keeps your splits**) |
 | `s` | jump anywhere (mini.jump2d) |
