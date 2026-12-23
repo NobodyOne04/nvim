@@ -13,7 +13,7 @@ STAMP   := $(shell date +%Y%m%d-%H%M%S)
 # same place as lua/config/plugin_dir.lua picks (archminimal-setup ADR-0010)
 PLUGDIR := $(if $(wildcard /opt/archminimal),$(or $(ARCHMINIMAL_PLUGINS),/opt/archminimal/plugins)/nvim,$(HOME)/.local/share/nvim)
 PYHOST  := $(PLUGDIR)/python-host
-SERVERS := pyright lua-language-server bash-language-server typescript-language-server gopls yaml-language-server goimports delve debugpy
+SERVERS := pyright lua-language-server bash-language-server typescript-language-server gopls yaml-language-server goimports delve debugpy gotestsum
 
 # install's steps depend on each other (nvim before plugins, plugins before mason): never in parallel
 .NOTPARALLEL:
@@ -56,7 +56,7 @@ update: ## Update plugins to latest and rewrite lazy-lock.json
 	@nvim --headless -c "luafile scripts/blink-fuzzy.lua"
 	@git diff --stat lazy-lock.json
 
-lsp: ## Install language servers, goimports and the Go and Python debuggers with mason
+lsp: ## Install language servers, goimports, gotestsum and the Go and Python debuggers with mason
 	MASON_PKGS="$(SERVERS)" nvim --headless -c "luafile scripts/mason-install.lua"
 
 notebook: ## Jupyter: python host for molten (pynvim, jupyter_client) + jupytext CLI

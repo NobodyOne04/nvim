@@ -23,7 +23,7 @@ make install
 | `make tools` | ripgrep, fd, fzf, git, a C compiler, tree-sitter CLI, node, go, python, lazygit and the formatters (pacman / brew / apt / dnf) |
 | `make link` | links this repo to `~/.config/nvim`; an existing config is moved to `~/.config/nvim.bak-<date>`, never deleted |
 | `make sync` | installs plugins at the versions in `lazy-lock.json`, removes plugins the config no longer uses, fetches blink.cmp's fuzzy matcher |
-| `make lsp` | installs pyright, lua_ls, bashls, ts_ls, gopls, yamlls, goimports, delve and debugpy with mason (Rust uses rustup's `rust-analyzer`, per toolchain: `rustup component add rust-analyzer` in the project, or with `--toolchain <name>`) |
+| `make lsp` | installs pyright, lua_ls, bashls, ts_ls, gopls, yamlls, goimports, delve, debugpy and gotestsum with mason (Rust uses rustup's `rust-analyzer`, per toolchain: `rustup component add rust-analyzer` in the project, or with `--toolchain <name>`) |
 | `make notebook` | Jupyter support: a Python venv for molten at `/opt/archminimal/plugins/nvim/python-host` (pynvim, jupyter_client) and the `jupytext` CLI (`uv tool`) |
 
 Updating an existing install: `git pull && make sync`.
@@ -112,7 +112,7 @@ the config sets (`make check` fails when one is missing) and the defaults of the
 | `gd` `gpd` `]A` `[A` `\Aa` `\Ar` `\Ad` `\As` | in an ADR: open / peek (float) the linked ADR under the cursor; next / previous ADR; set status to Accepted / Rejected / Deprecated / Superseded (asks which ADR replaces it, links both). Only a **Proposed** ADR can change |
 | `\du` `\bp` `F5` `F10` `F11` `F12` | debug UI, breakpoint, continue, step over / into / out |
 | `\dt` `\dl` | Go and Python: debug the test under the cursor / the last one debugged. `F5` in a Python file debugs the file, in the project's `.venv` (delve and debugpy, installed by `make lsp`) |
-| `\Tn` `\Tf` `\Ta` `\Ts` `\To` | Python: run nearest test / current file / whole project, toggle summary, test output (`pytest` must be installed in the project) |
+| `\Tn` `\Tf` `\Ta` `\Ts` `\To` | Python and Go: run nearest test / current file / whole project (Go: the module and those inside it), toggle summary, test output (`pytest` must be installed in the project; Go uses gotestsum, installed by `make lsp`) |
 | `<C-d>` `<C-u>` | 10 lines down / up and recenter |
 | `<C-h>` `<C-l>` | scroll 10 columns left / right |
 | `<Esc>` | clear search highlight |

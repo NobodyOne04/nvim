@@ -16,9 +16,41 @@ local function project_python(root)
 	return type(python[1]) == "table" and { vim.trim(python[1].stdout) } or python
 end
 
-local function run_tests(target, file)
-	file = file or vim.api.nvim_buf_get_name(0)
+-- A folder can belong to the Go and the Python adapter, and neotest takes either: name the open file's.
+local function run_folder(dir)
+	local name = vim.bo.filetype == "go" and "neotest-golang" or "neotest-python"
+	local file, neotest = vim.api.nvim_buf_get_name(0), require("neotest")
+	require("nio").run(function()
+		neotest.run.get_tree_from_args({ file }, false) -- starts neotest and the adapter for this file
+		for _, id in ipairs(neotest.state.adapter_ids()) do
+			local root = id:match("^" .. vim.pesc(name) .. ":(.*)")
+			if root and vim.startswith(dir .. "/", root .. "/") then
+				-- one at a time: a Go folder can run file by file, and files of a package can share a port
+				return neotest.run.run({ dir, adapter = id, concurrent = false })
+			end
+		end
+		vim.schedule(function() vim.notify("no tests found in " .. dir, vim.log.levels.WARN, { title = "Tests" }) end)
+	end)
+end
+
+-- Go tests (ADR 0019)
+local function run_go(target)
+	local module = vim.fs.root(0, "go.mod")
+	local problem = vim.fn.executable("gotestsum") == 0 and "gotestsum isn't installed: run `make lsp` in the nvim repo"
+		or not module and "no go.mod above this file"
+	if problem then return vim.notify(problem, vim.log.levels.ERROR, { title = "Tests" }) end
+	if target == "all" then return run_folder(module) end
 	require("neotest").run.run(target)
+end
+
+local function run_tests(target, file)
+	if vim.bo.filetype == "go" then return run_go(target) end
+	file = file or vim.api.nvim_buf_get_name(0)
+	if target == "all" then
+		run_folder(vim.fs.root(0, { python_root }) or vim.uv.cwd())
+	else
+		require("neotest").run.run(target)
+	end
 	-- only when asked to run, not while neotest looks for tests: this starts the project's python
 	require("nio").run(function()
 		local base = require("neotest-python.base")
@@ -65,6 +97,40 @@ local last_debugged -- neotest id of the test `\dt` started, for `\dl`
 local function debug_test(id)
 	if not debugpy() then return end
 	run_tests({ id, strategy = "dap", for_dl = true }, id and (id:match("^(.-)::") or id)) -- a whole file's id is its path
+end
+
+-- neotest-golang alone gives tests that never ran the result of the others when a folder has no Go files at its top or
+-- holds another module. So: `./...` for a whole module, else nothing, and neotest runs each file in its own module.
+local function go_adapter()
+	local go = require("neotest-golang")({
+		runner = "gotestsum", -- with `go test` a passing subtest sometimes shows as failed
+		filter_dirs = { ".git", "node_modules", ".venv", "venv", "testdata", "vendor" },
+	})
+	-- its own lookup searches every folder below for a go.mod, for Python projects too
+	go.root = function(dir) return vim.fn.executable("go") == 1 and (vim.fs.root(dir, "go.work") or vim.fs.root(dir, "go.mod")) or nil end
+	-- like `go test`: nothing that starts with _, and no file without a module (the adapter would search for one forever)
+	local filter_dir, is_test_file = go.filter_dir, go.is_test_file
+	go.filter_dir = function(name, ...) return name:sub(1, 1) ~= "_" and filter_dir(name, ...) end
+	go.is_test_file = function(path)
+		return is_test_file(path) and vim.fs.basename(path):sub(1, 1) ~= "_" and vim.fs.root(path, "go.mod") ~= nil
+	end
+	local build_spec = go.build_spec
+	go.build_spec = function(args)
+		require("nio").scheduler() -- the adapter calls vim functions, also right after another run
+		local here = args.tree:data()
+		if here.type ~= "dir" then return build_spec(args) end
+		if not vim.uv.fs_stat(here.path .. "/go.mod") then return end
+		for _, node in args.tree:iter_nodes() do
+			local at = node:data()
+			if at.type == "file" and vim.fs.root(at.path, "go.mod") ~= here.path then return end
+		end
+		local spec = build_spec(args)
+		for i, arg in ipairs(spec and spec.command or {}) do
+			if arg:sub(-4) == "/..." then spec.command[i] = "./..." end
+		end
+		return spec
+	end
+	return go
 end
 
 return {
@@ -180,18 +246,20 @@ return {
 	},
 
 	-- Python tests with pytest (ADR 0015), run by the project's own .venv or venv; pytest must be installed there.
+	-- Go tests with gotestsum (ADR 0019).
 	{
 		"nvim-neotest/neotest",
 		dependencies = {
 			"nvim-neotest/neotest-python",
+			{ "fredrikaverpil/neotest-golang", version = "*" },
 			"nvim-neotest/nvim-nio",
 			"nvim-lua/plenary.nvim",
 		},
 		keys = {
-			{ "<leader>Tn", function() run_tests() end, ft = "python", desc = "Run nearest test" },
-			{ "<leader>Tf", function() run_tests(vim.fn.expand("%")) end, ft = "python", desc = "Run file tests" },
-			{ "<leader>Ta", function() run_tests(vim.fs.root(0, { python_root }) or vim.uv.cwd()) end, ft = "python", desc = "Run all tests (project)" },
-			{ "<leader>Ts", function() require("neotest").summary.toggle() end, ft = "python", desc = "Toggle test summary" },
+			{ "<leader>Tn", function() run_tests() end, ft = { "python", "go" }, desc = "Run nearest test" },
+			{ "<leader>Tf", function() run_tests(vim.fn.expand("%")) end, ft = { "python", "go" }, desc = "Run file tests" },
+			{ "<leader>Ta", function() run_tests("all") end, ft = { "python", "go" }, desc = "Run all tests (project)" },
+			{ "<leader>Ts", function() require("neotest").summary.toggle() end, ft = { "python", "go" }, desc = "Toggle test summary" },
 			{ "<leader>dt", function() debug_test() end, ft = "python", desc = "Debug Python test under cursor" },
 			{
 				"<leader>dl",
@@ -202,7 +270,7 @@ return {
 				ft = "python",
 				desc = "Debug last Python test",
 			},
-			{ "<leader>To", function() require("neotest").output.open({ enter = true }) end, ft = "python", desc = "Test output" },
+			{ "<leader>To", function() require("neotest").output.open({ enter = true }) end, ft = { "python", "go" }, desc = "Test output" },
 		},
 		config = function()
 			-- the adapter's own list lacks tox.ini and .git: such a project would run in nvim's folder
@@ -231,7 +299,7 @@ return {
 				return spec
 			end
 			require("neotest").setup({
-				adapters = { python },
+				adapters = { python, go_adapter() },
 				-- match the Nerd Font / Unicode glyphs used in autocmds.lua and lsp.lua
 				icons = {
 					passed = "",
