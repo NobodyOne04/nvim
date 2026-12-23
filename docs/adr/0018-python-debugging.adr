@@ -1,0 +1,47 @@
+# 0018. Debug Python with debugpy, without another plugin
+
+- Status: Accepted
+- Date: 2026-12-23
+
+Stop at breakpoints in a Python script or a pytest test, with the debug keys Go already has.
+
+## Technical details
+- **Problem**: only Go has a debug session to start. No adapter for Python is set up, so debugging Python means `print` or `pdb`.
+- **Decision**: debugpy, added to `SERVERS` in the `Makefile` (`make lsp`), registered in `lua/plugins/tools.lua` with
+  nvim-dap directly. No nvim-dap-python: neotest already covers its test part, which leaves the adapter entry and two launch
+  configurations, and those need our own interpreter choice anyway (its default takes `$VIRTUAL_ENV` first, the bug
+  fixed in `[ADR-0017.2]` for tests).
+- **Two Pythons**:
+  - the adapter: mason's own environment (`require("config.plugin_dir") .. "/mason/bin/debugpy-adapter"`: Arch keeps mason
+    elsewhere, [0002](0002-lazy-nvim-pinned-and-lazy-loaded.adr)), nothing to install per project;
+  - the program: the project's, from `project_python()` as for tests ([0015](0015-python-test-runner.adr)), passed as
+    `python`. debugpy brings itself into that process, so the project doesn't need debugpy.
+- **Scripts**: `F5` in a Python file offers "file" and "file with arguments", run from the project's folder in the
+  integrated terminal, so `input()` works. The adapter's `enrich_config` sets `python` for every launch
+  that doesn't name one, `launch.json`'s included; it runs `project_python()` in a nio task (pipenv, poetry and uv start
+  processes). Nothing found: a message and no session.
+- **Projects without their own `.venv` or `venv`** (pipenv, poetry, uv): neotest-python looks for them in nvim's working
+  directory, so they work only when nvim is started in the project. A known limit, the same for tests today. For uv it also
+  returns the process result instead of a path (`base.lua:83`); `project_python()` corrects that.
+- **`launch.json`**: nvim-dap reads `.vscode/launch.json` from nvim's current working directory, not from the file's project. The
+  adapter is registered as `python` and as `debugpy`, the name newer files use.
+- **Tests**: `\dt` debugs the test under the cursor through neotest with `strategy = "dap"`; neotest-python builds the
+  configuration, interpreter included. `\dl` debugs the test last started with `\dt`, as in Go; neotest's own "last"
+  would also repeat a plain `\Tf` or `\Ta`, so we remember it ourselves. neotest-python sets the working
+  directory to nvim's; we replace `strategy.cwd` in the spec it builds with the project's folder (passing `cwd` to neotest
+  wouldn't override it).
+- **Keys**: only `\dt` and `\dl` are new, for Python files. `F5`, `F10`-`F12`, `\bp` and `\du` stay. README table updated.
+- **Loading**: nvim-dap gets its own lazy spec with the registration in its `config`, so it's there whichever plugin loads
+  it first. `\dt` and `\dl` also load dap-ui, or no locals would show. Starting nvim costs nothing extra.
+- **debugpy missing**: `F5` and `\dt` say to run `make lsp`.
+- **Acceptance**: in two projects with their own `.venv`, nvim started from the other one's environment: a breakpoint in a script
+  and in a pytest test stops, locals show, stepping works, and `sys.executable` is the project's. `\dt`
+  works as the first debug key pressed. Go's `\dt` still works. `make check` passes.
+- **Consequences**: about 60 lines of our own instead of a plugin. Attaching to a running process is out of
+  scope: it needs another kind of adapter.
+
+## Technologies and alternatives
+- Involved: debugpy (mason), nvim-dap, nvim-dap-ui, neotest, neotest-python; all but debugpy are installed.
+- Alternatives:
+  - nvim-dap-python with `include_configs = false`: maintained upstream, but only its adapter entry would be left in use.
+  - debugpy in every project's `.venv`: one Python instead of two, but a step to repeat per project.
