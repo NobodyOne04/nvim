@@ -17,8 +17,11 @@ au("BufReadPost", {
 -- unsaved buffers are never overwritten, 'autoread' only reloads clean ones
 au({ "FocusGained", "BufEnter", "CursorHold", "TermLeave" }, {
 	group = group,
-	callback = function()
-		if vim.fn.getcmdwintype() == "" and vim.bo.buftype == "" then vim.cmd("silent! checktime") end
+	callback = function(ev)
+		if vim.fn.getcmdwintype() ~= "" or (ev.event ~= "TermLeave" and vim.bo[ev.buf].buftype ~= "") then return end
+		-- Only idle checks are local. Returning from a terminal can affect other splits.
+		local local_only = ev.event == "CursorHold"
+		vim.cmd(local_only and ("silent! checktime " .. ev.buf) or "silent! checktime")
 	end,
 })
 

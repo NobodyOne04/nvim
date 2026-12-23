@@ -284,6 +284,25 @@ return {
 		"folke/snacks.nvim",
 		lazy = false,
 		priority = 1000, -- snacks asks for 1000 (:checkhealth snacks)
+		config = function(_, opts)
+			require("snacks").setup(opts)
+			-- Snacks skips aliases when Neovim resolved a directory symlink in the buffer name.
+			-- Only classify the same file. Snacks asks for the underlying type again for syntax.
+			vim.filetype.add({ pattern = {
+				[".+"] = { function(path, buf)
+					if not buf or vim.bo[buf].filetype == "bigfile" then return end
+					local name = vim.api.nvim_buf_get_name(buf)
+					if name == "" or path == name then return end
+					local real = vim.uv.fs_realpath(path)
+					if not real or real ~= vim.uv.fs_realpath(name) then return end
+					local size = vim.fn.getfsize(name)
+					local lines = vim.api.nvim_buf_line_count(buf)
+					if size > opts.bigfile.size or size > lines * (opts.bigfile.line_length + 1) then
+						return "bigfile"
+					end
+				end, { priority = 10 } },
+			} })
+		end,
 		keys = {
 			{ "<leader>e", function() Snacks.bufdelete() end, desc = "Delete buffer (keeps the window)" },
 			{ "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
@@ -295,7 +314,7 @@ return {
 			{ "[[", function() Snacks.words.jump(-vim.v.count1) end, desc = "Previous use of this word (LSP)" },
 		},
 		opts = {
-			bigfile = { enabled = true }, -- huge files open fast (heavy features off)
+			bigfile = { enabled = true, size = 1572864, line_length = 1000 }, -- huge files open fast (heavy features off)
 			input = { enabled = true }, -- rename & other prompts in a small box at the cursor
 			notifier = { enabled = true, style = "compact", timeout = 3000 },
 			picker = {
@@ -488,7 +507,7 @@ return {
 	{
 		"lukas-reineke/indent-blankline.nvim",
 		main = "ibl",
-		event = { "BufReadPost", "BufNewFile" },
+		event = "VeryLazy",
 		opts = {
 			indent = { char = "│", tab_char = "│" }, -- tabs (Go, Makefiles) get the same thin guide
 			whitespace = { remove_blankline_trail = false },
@@ -501,7 +520,7 @@ return {
 		"petertriho/nvim-scrollbar",
 		-- v2 replaces main on 2026-11-16 with a breaking config change; stay on v1
 		branch = "v1",
-		event = { "BufReadPost", "BufNewFile" },
+		event = "VeryLazy",
 		config = function()
 			require("scrollbar").setup({
 				handle = { color = faint },
@@ -570,7 +589,7 @@ return {
 
 	{
 		"folke/todo-comments.nvim",
-		event = { "BufReadPost", "BufNewFile" },
+		event = "VeryLazy",
 		dependencies = { "nvim-lua/plenary.nvim" },
 		keys = { { "<leader>td", "<cmd>TodoTelescope<CR>", desc = "Search TODOs" } },
 		opts = {},
@@ -581,7 +600,7 @@ return {
 	-- server (Lua, CSS only); that one is turned off so colors aren't drawn twice.
 	{
 		"nvim-mini/mini.hipatterns",
-		event = { "BufReadPost", "BufNewFile" },
+		event = "VeryLazy",
 		config = function()
 			if vim.lsp.document_color then vim.lsp.document_color.enable(false) end
 			local hipatterns = require("mini.hipatterns")
