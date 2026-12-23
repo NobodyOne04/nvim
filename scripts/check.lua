@@ -22,7 +22,9 @@ try(vim.cmd, "Lazy! load all")
 local dir = vim.fn.tempname()
 vim.fn.mkdir(dir, "p")
 for _, ext in ipairs({ "py", "go", "rs", "lua", "ts", "sh", "sql", "md", "json", "yaml", "toml" }) do
-	try(vim.cmd.edit, dir .. "/check." .. ext)
+	local file = dir .. "/check." .. ext
+	try(vim.fn.writefile, { "" }, file)
+	try(vim.cmd.edit, vim.fn.fnameescape(file))
 end
 vim.wait(1500) -- let scheduled callbacks (folds, LSP attach) run and report
 vim.fn.delete(dir, "rf")

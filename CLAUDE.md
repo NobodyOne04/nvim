@@ -50,10 +50,11 @@ which-key's `spec` in `ui.lua`.
 ## Test
 
 ```sh
-make check      # 1) plain start  2) scripts/check.lua: every plugin loaded + one file per language;
+make check      # needs make lsp, black and Go for real diagnostics and formatting tests
+                # 1) plain start  2) scripts/check.lua: every plugin loaded + one file per language;
                 #    errors fail (it captures vim.notify, which is silent headless)
                 #    and scripts/test/*.lua: asserts for the config's own logic
-make startup    # 5 timed starts
+make startup    # 5 timed starts, median limit STARTUP_LIMIT_MS (150 ms by default)
 nvim --headless "+checkhealth <name>" "+w! /path/out.txt" +qa!   # health report to a file
 ```
 
