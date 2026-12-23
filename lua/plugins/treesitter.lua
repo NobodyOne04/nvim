@@ -30,11 +30,14 @@ return {
 		config = function(_, opts)
 			-- needs the tree-sitter CLI and a C compiler (scripts/install-tools.sh installs both)
 			require("nvim-treesitter").setup({ install_dir = require("config.plugin_dir") .. "/site" })
-			require("nvim-treesitter").install(opts.parsers)
+			-- make sync handles headless installs. Check for new parsers after the first screen.
+			if #vim.api.nvim_list_uis() > 0 then
+				vim.schedule(function() require("nvim-treesitter").install(opts.parsers) end)
+			end
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("archminimal-ts", { clear = true }),
 				callback = function(ev)
-					if not pcall(vim.treesitter.start, ev.buf) then return end
+					if ev.match == "bigfile" or not pcall(vim.treesitter.start, ev.buf) then return end
 					vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 					-- folds by syntax: za toggles one, zc / zo close / open, zM / zR all
 					for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do

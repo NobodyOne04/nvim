@@ -39,6 +39,7 @@
 - Claude sees the line under the cursor, not just the file name
 - `make check` fails when nvim exits with an error but prints nothing
 - Alt-h/j/k/l stops at the screen edge as intended: smart-splits had renamed its options and was wrapping
+- Large files reached through symlinks keep lightweight highlighting. Defer decorations and limit idle file checks to the current buffer
 - Resizing the terminal keeps you in the same tab and window
 - snacks.nvim loads with the priority it asks for (1000)
 
