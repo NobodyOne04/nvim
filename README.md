@@ -32,6 +32,10 @@ Other targets: `make update` (update plugins, rewrite the lockfile, then commit 
 every plugin loaded and a file of each language opened; fails on errors), `make startup` (timing), `make health`, `make unlink` (restore your previous config).
 
 A [Nerd Font](https://www.nerdfonts.com) is needed for icons (`ttf-jetbrains-mono-nerd`; kitty picks up its symbols automatically).
+Automatic Claude selection updates and Copilot suggestions skip common sensitive paths
+including `.env*`, SSH and AWS files, credentials and private keys (see `lua/config/privacy.lua`).
+Explicit commands and file access by external tools remain under your control.
+
 Copilot: run `:Copilot setup` once; the token lives in `~/.config/github-copilot`.
 
 ## Layout
@@ -129,9 +133,10 @@ formatting work as in any `.py` file. `:w` writes the changes back into the `.ip
 and keeps its outputs, including the ones you just ran.
 
 Code runs in a real Jupyter kernel (molten). Output appears under each cell, and
-plots are drawn in the terminal (Ghostty / kitty graphics). The kernel starts by
-itself when you open a notebook: the one it was saved with, otherwise the one
-registered for the project's `.venv`. With neither, `\ji` lets you pick. The keys
+plots are drawn in the terminal (Ghostty / kitty graphics). Opening a notebook leaves the kernel stopped. Start it with `\ji` or run a cell
+only when you trust the project. Start before editing to restore saved outputs, since edits can prevent cell matching.
+Molten uses the saved kernel,
+then the project's `.venv` as a fallback, or asks you to pick. The keys
 work in plain `.py` files too: a file without `# %%` lines is one cell. The
 statusline shows the kernel.
 

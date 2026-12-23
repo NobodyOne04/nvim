@@ -89,6 +89,11 @@ return {
 		"github/copilot.vim",
 		cmd = "Copilot",
 		event = "InsertEnter",
+		init = function()
+			vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile", "BufFilePost", "BufEnter" }, {
+				callback = function(ev) require("config.privacy").protect(ev.buf) end,
+			})
+		end,
 		keys = {
 			{
 				"<leader>ai",
@@ -137,9 +142,12 @@ return {
 			if type(sel.get_cursor_position) ~= "function" then
 				return vim.notify("claudecode: get_cursor_position is gone, cursor line not sent", vim.log.levels.WARN)
 			end
+			local privacy = require("config.privacy")
+			privacy.guard_selection(sel)
 			local cursor_only = sel.get_cursor_position
 			sel.get_cursor_position = function(winid)
 				local s = cursor_only(winid)
+				if privacy.sensitive(s.filePath) then return s end
 				local buf = winid and vim.api.nvim_win_get_buf(winid) or vim.api.nvim_get_current_buf()
 				local row = s.selection.start.line
 				local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ""
