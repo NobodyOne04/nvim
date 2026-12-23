@@ -13,7 +13,7 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - id: diff
@@ -42,11 +42,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - if: needs.changes.outputs.code == 'true'
-        uses: actions/checkout@v4
-      # The config needs a recent Neovim; the stable release is downloaded, not the distro's.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # The config needs a recent Neovim; verify the pinned release before extraction.
       - if: needs.changes.outputs.code == 'true'
         run: |
-          curl -fsSL -o nvim.tar.gz https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz
+          curl -fsSL -o nvim.tar.gz https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz
+          echo '474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87  nvim.tar.gz' | sha256sum --check -
           tar -xzf nvim.tar.gz
           echo "$PWD/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
       # nvim reads its config from ~/.config/nvim: without this link the runner starts nvim with
@@ -56,7 +57,7 @@ jobs:
       # image.nvim builds with luarocks against Lua 5.1 and ImageMagick; without them its build
       # fails and lazy reports the plugin missing.
       - if: needs.changes.outputs.code == 'true'
-        run: sudo apt-get update && sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks libmagickwand-dev
+        run: sudo apt-get update && sudo apt-get install -y black lua5.1 liblua5.1-0-dev luarocks libmagickwand-dev
       # Parsers are compiled with the tree-sitter CLI, which the runner does not have.
       - if: needs.changes.outputs.code == 'true'
         run: npm install -g tree-sitter-cli
@@ -69,6 +70,9 @@ jobs:
       - if: needs.changes.outputs.code == 'true'
         run: make sync || make sync
       - if: needs.changes.outputs.code == 'true'
-        run: make check
+        run: |
+          make lsp SERVERS="pyright gopls goimports"
+          make check
+          make startup
       - if: needs.changes.outputs.code != 'true'
         run: 'echo "docs only, no code changed, nothing to check"'

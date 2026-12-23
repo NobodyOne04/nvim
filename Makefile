@@ -87,6 +87,5 @@ check: ## Start headless, then load every plugin and open a file per language; f
 health: ## Open :checkhealth
 	nvim "+checkhealth"
 
-startup: ## Measure startup time (5 runs)
-	@for i in 1 2 3 4 5; do f=$$(mktemp); nvim --headless --startuptime $$f "+qa"; \
-		grep "NVIM STARTED" $$f | awk '{printf "  %s ms\n", $$1}'; rm -f $$f; done
+startup: ## Check median startup time (5 runs, override STARTUP_LIMIT_MS)
+	@bash scripts/startup.sh

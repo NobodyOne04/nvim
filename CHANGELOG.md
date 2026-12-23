@@ -37,6 +37,7 @@
 - Claude knows the file and line as soon as it connects, without moving the cursor first
 - `\jn` moves to the next cell only after the cell was sent; cancelling the kernel picker changes nothing
 - Claude sees the line under the cursor, not just the file name
+- CI verifies the editor download, checks real Python and Go diagnostics and formatting, and catches slow starts
 - `make check` fails when nvim exits with an error but prints nothing
 - Alt-h/j/k/l stops at the screen edge as intended: smart-splits had renamed its options and was wrapping
 - Large files reached through symlinks keep lightweight highlighting. Defer decorations and limit idle file checks to the current buffer
