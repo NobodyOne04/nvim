@@ -1,0 +1,55 @@
+# 0019. Go tests with the same keys as Python
+
+- Status: Accepted
+- Date: 2026-12-23
+
+Run Go tests from the editor and see each result next to its test, with the `\T` keys that Python has since
+[0015](0015-python-test-runner.adr).
+
+## Technical details
+- **Problem**: in Go files only `\dt` and `\dl` (debugging) exist. Running tests means leaving the file for a terminal.
+- **Decision**: add `fredrikaverpil/neotest-golang` as a second adapter to the existing neotest setup in `lua/plugins/tools.lua`,
+  pinned in `lazy-lock.json`.
+- **Keys**: `\Tn` nearest, `\Tf` file, `\Ta` whole module, `\Ts` summary, `\To` output, now for Python and Go files. `\dt` and
+  `\dl` stay with delve through nvim-dap-go. The pytest check runs for Python only.
+- **`\Ta`** starts from the nearest `go.mod` above the file, wherever nvim was started. No `go.mod` (a `go.work` alone too): a message,
+  nothing runs.
+- **Wrong results from the plain adapter**, found by trying it on small projects with one failing test:
+  - no Go files at the top (as in `jobradar`): it guesses one subfolder and shows the untested rest as passed;
+  - a module inside another: `go test ./...` skips it, and its tests get the outer module's result, passed or failed.
+- **Fix**, a wrapper around the adapter's `build_spec` (about 15 lines), for folder runs:
+  - all tests in this folder's module: one run, with `./...` as the pattern;
+  - otherwise: return nothing, and neotest runs file by file, each in its own module, one after another so that files of a package don't
+    compete for ports (`\Ta` passes `concurrent = false`; a folder started from the summary runs them at the same time). Slower, and `TestMain` runs once per file; only in such repos. `\Ta` in the outer module runs the nested ones too.
+- **Left out of the search**, as `go test ./...` does: `testdata`, `vendor` and names starting with `_`. Also files without a `go.mod` above
+  them: the adapter can loop forever looking for one.
+- **Finding the project**: the nearest `go.work`, else `go.mod`, above the file. The adapter's own lookup searches every folder below nvim's,
+  for Python tests too.
+- **Go and Python in one repo**: for a folder neotest takes either adapter, so `\Ta` in a Python file could run the Go tests.
+  `\Ta` names the adapter of the open file, for both languages.
+- **Runner**: `gotestsum`, added to `SERVERS` in the `Makefile` (`make lsp`) and found through `PATH`, where mason puts it (the adapter takes no
+  path). With plain `go test` a passing subtest was shown as failed in 2 of 6 runs; with `gotestsum` 15 of 15 were right.
+- **gotestsum missing**: `\Tn`, `\Tf` and `\Ta` say to run `make lsp`, and nothing runs. From the summary the adapter itself falls back to
+  `go test` until nvim is restarted.
+- **Flags**: the adapter's defaults, `-v -race -count=1`: finds data races and never shows a cached result. `-race` needs CGO enabled and a C
+  compiler, and makes the first run of a project slower.
+- **Known limits**:
+  - test files left out by a build tag (`//go:build integration`) or another OS's name are listed, and `\Ta` gives them their module's
+    result though they didn't run;
+  - tests under `GOPATH` (`~/go`) are found only when nvim is started inside it;
+    the adapter hides them otherwise.
+- **Loading**: with neotest, on the first `\T` key. Starting nvim costs nothing extra.
+- **Acceptance**: the same results as `go test -race -count=1 ./...` per module, with nvim started inside and outside the project, for: a
+  plain module, one without Go files at the top, a nested module, an outer module with and without its own tests, and a repo
+  with Go and Python. A failing table test shows its output; repeated runs agree; Python tests and Go's `\dt` are
+  unchanged. `make check` passes and covers the wrapper's rule.
+- **Consequences**: one more plugin, one more tool, and a wrapper to recheck when the plugin is updated. Subtests whose names are computed at run time have no line of their own in the
+  summary; their result shows on the parent test.
+
+## Technologies and alternatives
+- Involved: neotest (installed), neotest-golang v2.10.0, gotestsum 1.13.0 (mason), the Go parser (installed).
+- Alternatives:
+  - `nvim-neotest/neotest-go`: no commits since October 2025.
+  - Leaving nested modules out of an outer module's tests, as `go test` does: tried, but then a nested file opened from there
+    has no tests at all.
+  - A key that runs `go test` in a terminal: no plugin, but no result per test and no jump to the failure.

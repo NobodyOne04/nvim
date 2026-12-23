@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Go tests with the Python keys: `\Tn` nearest, `\Tf` file, `\Ta` module, `\Ts` summary, `\To` output (neotest-golang, gotestsum); run `make sync` and `make lsp` once to install them
 - Python debugging: `F5` debugs the file, `\dt` the pytest test under the cursor, `\dl` the last one, with the project's own Python; run `make lsp` once to install debugpy
 - Python tests (neotest, pytest): `\Tn` nearest, `\Tf` file, `\Ta` all, `\Ts` summary, `\To` output; run `make sync` once to install it
 - YAML: completion, checks against known schemas (GitHub Actions, compose, ...) and `\cf` formatting, through yaml-language-server; run `make lsp` once to install it
