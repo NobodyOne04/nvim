@@ -34,6 +34,7 @@
 - Python tests run in the project's own `.venv`, not in the environment nvim was started from; a missing pytest names the environment
 - `make install` never runs its steps in parallel (`make -j` started nvim before it was installed); the Python REPL falls back to `python3` when `ipython` isn't installed (Codex audit)
 - `Ctrl-f` greps the whole repo of the open file, also when nvim was started in a subfolder; `\fg` stays local
+- Skip sensitive files in automatic AI context and wait for a notebook action before starting a kernel
 - Claude knows the file and line as soon as it connects, without moving the cursor first
 - `\jn` moves to the next cell only after the cell was sent; cancelling the kernel picker changes nothing
 - Claude sees the line under the cursor, not just the file name

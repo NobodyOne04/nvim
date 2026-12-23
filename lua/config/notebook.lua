@@ -130,11 +130,13 @@ end
 local function start(buf, name)
 	vim.cmd("MoltenInit " .. vim.fn.fnameescape(name))
 	vim.b[buf].molten_kernel = name
+	if vim.api.nvim_buf_get_name(buf):match("%.ipynb$") then
+		pcall(vim.cmd, "MoltenImportOutput")
+	end
 end
 
 --- Call `cb` once the buffer has a kernel, starting one if needed.
-function M.ensure_kernel(cb, opts)
-	opts = opts or {}
+function M.ensure_kernel(cb)
 	if not load_molten() then return end
 	local buf = vim.api.nvim_get_current_buf()
 	if #vim.fn.MoltenRunningKernels(true) > 0 then return cb and cb() end
@@ -143,7 +145,6 @@ function M.ensure_kernel(cb, opts)
 		start(buf, name)
 		return cb and cb()
 	end
-	if opts.quiet then return end
 	vim.ui.select(vim.fn.MoltenAvailableKernels(), { prompt = "Jupyter kernel" }, function(choice)
 		if not choice then return end
 		if vim.api.nvim_get_current_buf() ~= buf then -- MoltenInit acts on the current buffer
@@ -276,22 +277,6 @@ end
 
 function M.autocmds()
 	local group = vim.api.nvim_create_augroup("archminimal-notebook", { clear = true })
-
-	-- jupytext sets the filetype after reading a notebook; that's the moment to
-	-- start its kernel and show the outputs saved in the .ipynb. No matching
-	-- kernel: stay quiet, <leader>ji asks.
-	vim.api.nvim_create_autocmd("FileType", {
-		group = group,
-		pattern = "*",
-		callback = function(ev)
-			if vim.b[ev.buf].notebook_ready or not vim.api.nvim_buf_get_name(ev.buf):match("%.ipynb$") then return end
-			vim.b[ev.buf].notebook_ready = true
-			vim.schedule(function()
-				if not vim.api.nvim_buf_is_valid(ev.buf) or vim.api.nvim_get_current_buf() ~= ev.buf then return end
-				M.ensure_kernel(function() pcall(vim.cmd, "MoltenImportOutput") end, { quiet = true })
-			end)
-		end,
-	})
 
 	-- After jupytext writes the .ipynb, add the outputs of the cells run here.
 	vim.api.nvim_create_autocmd("BufWritePost", {
