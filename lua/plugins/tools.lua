@@ -10,11 +10,14 @@ local function project_python(root)
 		local python = vim.fs.joinpath(root, venv, "bin", "python")
 		if vim.uv.fs_access(python, "X") then return { python } end
 	end
-	return require("neotest-python.base").get_python_command(root)
+	require("neotest") -- first: its config loads neotest-python.base, which loads neotest
+	local python = require("neotest-python.base").get_python_command(root)
+	-- for uv it returns the finished process, not the path that process printed
+	return type(python[1]) == "table" and { vim.trim(python[1].stdout) } or python
 end
 
-local function run_tests(target)
-	local file = vim.api.nvim_buf_get_name(0)
+local function run_tests(target, file)
+	file = file or vim.api.nvim_buf_get_name(0)
 	require("neotest").run.run(target)
 	-- only when asked to run, not while neotest looks for tests: this starts the project's python
 	require("nio").run(function()
@@ -27,6 +30,41 @@ local function run_tests(target)
 			vim.notify("pytest isn't installed in " .. table.concat(python, " "), vim.log.levels.ERROR, { title = "Tests" })
 		end)
 	end)
+end
+
+-- Python debugging (ADR 0018): debugpy from mason runs the adapter, the project's own Python runs the program.
+local function debugpy()
+	local path = require("config.plugin_dir") .. "/mason/bin/debugpy-adapter"
+	if vim.fn.executable(path) == 1 then return path end
+	vim.notify("debugpy isn't installed: run `make lsp` in the nvim repo", vim.log.levels.ERROR, { title = "Debug" })
+end
+
+local function python_project() return vim.fs.root(0, { python_root }) or vim.uv.cwd() end
+
+-- For every launch that doesn't name a Python, launch.json's too: debugpy would take mason's own.
+local function add_python(config, start)
+	if config.request ~= "launch" then return start(config) end
+	config = vim.tbl_extend("keep", config, { cwd = vim.uv.cwd() }) -- as VS Code does; debugpy takes the program's folder
+	if config.python or config.pythonPath then return start(config) end
+	-- launch.json can start another project than the open file's, with a path relative to its cwd
+	local target = config.program or ""
+	if target:sub(1, 1) ~= "/" then target = vim.fs.joinpath(config.cwd, target) end
+	local root = vim.fs.root(target, { python_root }) or vim.uv.cwd()
+	-- in a task: finding a pipenv, poetry or uv Python starts processes
+	require("nio").run(function() return project_python(root) end, function(ok, python)
+		vim.schedule(function()
+			if not ok or vim.fn.executable(python[1] or "") == 0 then
+				return vim.notify("no Python found for " .. root, vim.log.levels.ERROR, { title = "Debug" })
+			end
+			start(vim.tbl_extend("force", config, { python = python }))
+		end)
+	end)
+end
+
+local last_debugged -- neotest id of the test `\dt` started, for `\dl`
+local function debug_test(id)
+	if not debugpy() then return end
+	run_tests({ id, strategy = "dap", for_dl = true }, id and (id:match("^(.-)::") or id)) -- a whole file's id is its path
 end
 
 return {
@@ -85,6 +123,32 @@ return {
 	},
 
 	{
+		"mfussenegger/nvim-dap",
+		lazy = true, -- whichever of dap-ui, dap-go and neotest needs it first
+		config = function()
+			local dap = require("dap")
+			dap.adapters.python = function(start)
+				local command = debugpy()
+				if not command then return end
+				start({ type = "executable", command = command, enrich_config = add_python, options = { source_filetype = "python" } })
+			end
+			dap.adapters.debugpy = dap.adapters.python -- the name newer launch.json files use
+			dap.listeners.before.event_debugpySockets["python"] = function() end -- debugpy's own event, nothing to do
+			local file = {
+				type = "python", request = "launch", name = "File", program = "${file}",
+				console = "integratedTerminal", cwd = python_project,
+			}
+			dap.configurations.python = {
+				file,
+				vim.tbl_extend("force", file, {
+					name = "File with arguments",
+					args = function() return require("dap.utils").splitstr(vim.fn.input("Arguments: ")) end,
+				}),
+			}
+		end,
+	},
+
+	{
 		"rcarriga/nvim-dap-ui",
 		dependencies = { "mfussenegger/nvim-dap", "nvim-neotest/nvim-nio" },
 		keys = {
@@ -128,15 +192,46 @@ return {
 			{ "<leader>Tf", function() run_tests(vim.fn.expand("%")) end, ft = "python", desc = "Run file tests" },
 			{ "<leader>Ta", function() run_tests(vim.fs.root(0, { python_root }) or vim.uv.cwd()) end, ft = "python", desc = "Run all tests (project)" },
 			{ "<leader>Ts", function() require("neotest").summary.toggle() end, ft = "python", desc = "Toggle test summary" },
+			{ "<leader>dt", function() debug_test() end, ft = "python", desc = "Debug Python test under cursor" },
+			{
+				"<leader>dl",
+				function()
+					if last_debugged then return debug_test(last_debugged) end
+					vim.notify("no test debugged yet", vim.log.levels.WARN, { title = "Debug" })
+				end,
+				ft = "python",
+				desc = "Debug last Python test",
+			},
 			{ "<leader>To", function() require("neotest").output.open({ enter = true }) end, ft = "python", desc = "Test output" },
 		},
 		config = function()
 			-- the adapter's own list lacks tox.ini and .git: such a project would run in nvim's folder
 			require("neotest-python.base").get_root = require("neotest.lib").files.match_root_pattern(unpack(python_root))
+			local python = require("neotest-python")({ runner = "pytest", python = project_python })
+			local build_spec = python.build_spec
+			python.build_spec = function(args)
+				local spec = build_spec(args)
+				if args.strategy == "dap" and spec then -- also from the summary (`d`), not only `\dt`
+					require("nio").scheduler()
+					local test = args.tree:data()
+					-- it sets nvim's folder, which can be another project
+					spec.cwd = require("neotest-python.base").get_root(test.path) or vim.uv.cwd()
+					spec.strategy.cwd = spec.cwd
+					if not debugpy() then
+						-- neotest would wait for a session that never starts: run the test without debugging
+						spec.strategy = function(run, context)
+							run.strategy = { width = 120, height = 40 }
+							return require("neotest.client.strategies.integrated")(run, context)
+						end
+						return spec
+					end
+					require("dapui") -- loads its setup, which opens the panes with the locals
+					if args.for_dl then last_debugged = test.id end -- not one debugged from the summary
+				end
+				return spec
+			end
 			require("neotest").setup({
-				adapters = {
-					require("neotest-python")({ runner = "pytest", python = project_python }),
-				},
+				adapters = { python },
 				-- match the Nerd Font / Unicode glyphs used in autocmds.lua and lsp.lua
 				icons = {
 					passed = "",

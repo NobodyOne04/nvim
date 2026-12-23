@@ -21,3 +21,4 @@ Decisions behind this config. Format and statuses: [0001](0001-record-decisions-
 | [0015](0015-python-test-runner.adr) | Run Python tests from the editor: neotest, pytest only | Accepted |
 | [0016](0016-file-pinning-and-quick-navigation.adr) | Pin files with bufferline, jump to them by number | Accepted |
 | [0017](0017-markdown-rendering.adr) | Markdown rendered on request (`\cm`) | Accepted |
+| [0018](0018-python-debugging.adr) | Debug Python with debugpy, without another plugin | Accepted |

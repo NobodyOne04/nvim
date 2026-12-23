@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Python debugging: `F5` debugs the file, `\dt` the pytest test under the cursor, `\dl` the last one, with the project's own Python; run `make lsp` once to install debugpy
 - Python tests (neotest, pytest): `\Tn` nearest, `\Tf` file, `\Ta` all, `\Ts` summary, `\To` output; run `make sync` once to install it
 - YAML: completion, checks against known schemas (GitHub Actions, compose, ...) and `\cf` formatting, through yaml-language-server; run `make lsp` once to install it
 - `\m` pins a file to the front of the buffer line, `\1`-`\4` jump to the first four; pins come back with the session (`\qs`)
