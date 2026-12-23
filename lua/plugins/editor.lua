@@ -18,7 +18,7 @@ end
 local function replace(open, prefills)
 	local root = repo()
 	prefills = prefills or {}
-	prefills.paths = root and root ~= vim.uv.cwd() and vim.fn.fnameescape(root) or nil
+	prefills.paths = root and root ~= vim.uv.cwd() and root:gsub(" ", "\\ ") or nil -- its Paths field only unescapes spaces
 	require("grug-far")[open]({ prefills = prefills })
 end
 
