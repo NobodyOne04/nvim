@@ -87,17 +87,17 @@ end
 
 -- The digit for \1-\4 in the buffer line: a buffer's place in the whole line. bufferline's own `ordinal` starts
 -- over after the pinned ones, and its list is still the previous one while it draws: after a change, draw again.
-local redraw_queued = false
+local slots -- the first four buffers' ids, looked up once per redraw
+local function first_four()
+	return vim.tbl_map(function(e) return e.id end, vim.list_slice(require("bufferline").get_elements().elements, 1, 4))
+end
 local function slot_number(b)
-	local function first_four()
-		return vim.tbl_map(function(e) return e.id end, vim.list_slice(require("bufferline").get_elements().elements, 1, 4))
-	end
-	local slots = first_four()
-	if not redraw_queued then
-		redraw_queued = true
+	if not slots then
+		slots = first_four()
 		vim.schedule(function()
-			redraw_queued = false
-			if not vim.deep_equal(slots, first_four()) then vim.cmd.redrawtabline() end
+			local drawn = slots
+			slots = nil
+			if not vim.deep_equal(drawn, first_four()) then vim.cmd.redrawtabline() end
 		end)
 	end
 	for i, id in ipairs(slots) do

@@ -17,8 +17,14 @@ for _, file in ipairs(vim.fn.glob("lua/**/*.lua", false, true)) do
 	end
 end
 
-local documented = {}
-for code in table.concat(vim.fn.readfile("README.md"), "\n"):gmatch("`([^`\n]+)`") do documented[code] = true end
+-- only the tables under these headings count, not a key mentioned elsewhere
+local documented, in_keys = {}, false
+for _, line in ipairs(vim.fn.readfile("README.md")) do
+	if line:find("^## ") then in_keys = line == "## Keys" or line == "## Jupyter notebooks" end
+	if in_keys and line:find("^|") then
+		for code in line:gmatch("`([^`]+)`") do documented[code] = true end
+	end
+end
 local missing = {}
 for lhs, from in pairs(keys) do
 	-- the README writes \x for <leader>x, <M-x> for <A-x> and F5 for <F5>
