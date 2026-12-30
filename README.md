@@ -102,6 +102,7 @@ the config sets (`make check` fails when one is missing) and the defaults of the
 | `\cf` or `:Format` | format |
 | `\ct` | toggle the sticky function header |
 | `\cm` | toggle rendered Markdown in this buffer (works in `.adr` files too) |
+| `\cV` | toggle the **CSV table**: aligned columns, header kept in view (another delimiter: `:CsvViewToggle delimiter=;`) |
 | `\xx` `\xb` `\xr` | diagnostics list (project / buffer), references (trouble) |
 | `]h` `[h` `\hp` `\hs` `\hr` `\hb` | next/prev git hunk, preview, stage, reset, blame |
 | `co` `ct` `cb` `c0` / `]x` `[x` | in a **merge conflict**: keep ours / theirs / both / none; next / previous conflict |

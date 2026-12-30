@@ -23,3 +23,6 @@ Decisions behind this config. Format and statuses: [0001](0001-record-decisions-
 | [0017](0017-markdown-rendering.adr) | Markdown rendered on request (`\cm`) | Accepted |
 | [0018](0018-python-debugging.adr) | Debug Python with debugpy, without another plugin | Accepted |
 | [0019](0019-go-test-runner.adr) | Go tests with the same keys as Python | Accepted |
+| [0020](0020-csv-table-view.adr) | CSV files as an aligned table, on request (`\cV`) | Accepted |
+| [0021](0021-split-and-join-code.adr) | Split and join lists, calls and literals with one key (`\cj`) | Accepted |
+| [0022](0022-ruff-next-to-pyright.adr) | Ruff next to Pyright, only in projects that configure it | Accepted |

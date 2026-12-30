@@ -1,0 +1,35 @@
+# 0020. CSV files as an aligned table, on request
+
+- Status: Accepted
+- Date: 2026-12-30
+
+Show a CSV or TSV file as aligned columns with the header kept in view, on one key. For looking at exports next to
+SQL and Python.
+
+## Technical details
+- **Problem**: a CSV opens as raw text. Columns don't line up, and after a screenful the header is gone.
+- **Decision**: csvview.nvim, off until `\cV` (`:CsvViewToggle`), as rendered Markdown is
+  ([0017](0017-markdown-rendering.adr)).
+- **Config** (`lua/plugins/ui.lua`): loads on the key and the three `CsvView*` commands; `version = "1.*"`;
+  `view.display_mode = "border"` (`│` between columns), sticky header on (the default). Its colours go in tokyonight's
+  `on_highlights`, from the palette locals ([0008](0008-archminimal-look.adr)).
+- **Delimiter**: `,` for `csv`, tab for `tsv`, detected for other files. Files over 1.5 MB have the filetype `bigfile`, and
+  there detection took `,` for a tab-separated file with commas in its text. So `\cV` names the delimiter itself when the file
+  ends in `.csv` or `.tsv`.
+- **The file is never changed**: the table is virtual text.
+- **No keys inside the table**: the plugin sets none by default, and we leave out its README example. That one takes
+  `<Tab>`/`<S-Tab>` (next buffer), and `if`/`af` (mini.ai).
+- **Tried 2026-12-30** (Neovim 0.12.6, headless): a comma file, a `;` file named `.txt`, and a
+  120,000-line CSV that opens as `bigfile`. Each turned on (the large one in 35 ms) and off, text unchanged. In a real terminal
+  (tmux) the header stayed and the columns lined up, scrolled down and sideways.
+- **Keys**: `\cV` is free, and sits next to `\cm`. README table updated in the same commit.
+- **Acceptance**: a test in `scripts/test/` toggles a `.csv`, a `.tsv` and a large `.tsv`: right delimiter, text unchanged,
+  `<Tab>` still changes buffer. By eye in a real terminal: the header stays while scrolling, columns stay aligned with
+  `<C-h>`/`<C-l>`, colours fit. `make check` and `make startup` pass.
+- **Consequences**: one more plugin, loaded only when used. No sorting or filtering: that stays in SQL or Python.
+
+## Technologies and alternatives
+- Involved: csvview.nvim (v1.4.0, Neovim 0.10+).
+- Alternatives:
+  - rainbow_csv: colours the columns and has a query language, but doesn't align them without changing the text.
+  - `column -s, -t`: installed, but breaks on quoted commas and shows a copy.
