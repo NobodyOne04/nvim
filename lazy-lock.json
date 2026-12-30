@@ -4,6 +4,7 @@
   "claudecode.nvim": { "branch": "main", "commit": "5151f3abc6c19f897b9e765b59c96c4b22f734e4" },
   "conform.nvim": { "branch": "master", "commit": "016802de402556da54c36bd7359b441266b01cdd" },
   "copilot.vim": { "branch": "release", "commit": "a12fd5672110c8aa7e3c8419e28c96943ca179be" },
+  "csvview.nvim": { "branch": "main", "commit": "41b68cfa41ba587cce9dba48c047f4ca0befa02d" },
   "distant.nvim": { "branch": "v0.3", "commit": "67d6b066e8490725718b79f643966f4eafc7da3c" },
   "fidget.nvim": { "branch": "main", "commit": "9e0201673e08e997e7cf52afca5565c70bd117f3" },
   "friendly-snippets": { "branch": "main", "commit": "b2ea5c41a150ba72fb656eedb4ed0a86d138d945" },

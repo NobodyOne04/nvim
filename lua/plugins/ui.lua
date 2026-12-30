@@ -182,6 +182,10 @@ return {
 					hl.RenderMarkdownHint = { fg = accent }
 					hl.RenderMarkdownWarn = { fg = c.yellow }
 					hl.RenderMarkdownError = { fg = danger }
+					-- CSV table (csvview.nvim): the header in the accent, quiet lines
+					hl.CsvViewHeaderLine = { fg = accent, bold = true }
+					hl.CsvViewDelimiter = { fg = dim }
+					hl.CsvViewStickyHeaderSeparator = { fg = dim }
 					hl.FoldColumn = { fg = dim }
 					-- whitespace markers: visible only when you look for them
 					hl.Whitespace = { fg = faint }
@@ -621,5 +625,24 @@ return {
 		opts = {
 			enabled = false, -- global start state is off; first \cm enables this buffer only
 		},
+	},
+
+	-- CSV and TSV as an aligned table on request (\cV); the file's text stays as it is (ADR 0020).
+	{
+		"hat0uma/csvview.nvim",
+		version = "1.*",
+		cmd = { "CsvViewEnable", "CsvViewDisable", "CsvViewToggle" },
+		keys = {
+			{
+				"<leader>cV",
+				function()
+					-- by extension: a large file has the filetype bigfile, and guessing takes commas in its text for the delimiter
+					local delimiter = ({ csv = ",", tsv = "\t" })[vim.fn.expand("%:e"):lower()]
+					require("csvview").toggle(0, delimiter and { parser = { delimiter = delimiter } })
+				end,
+				desc = "Toggle CSV table",
+			},
+		},
+		opts = { view = { display_mode = "border" } },
 	},
 }
