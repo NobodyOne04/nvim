@@ -46,7 +46,8 @@ return {
 				group = vim.api.nvim_create_augroup("archminimal-lsp", { clear = true }),
 				callback = function(ev)
 					local function map(l, r, desc) vim.keymap.set("n", l, r, { buffer = ev.buf, desc = desc }) end
-					map("gd", vim.lsp.buf.definition, "Go to definition")
+					-- in an ADR gd follows the link under the cursor (config/adr.lua)
+					if not vim.api.nvim_buf_get_name(ev.buf):match("%.adr$") then map("gd", vim.lsp.buf.definition, "Go to definition") end
 					map("gD", vim.lsp.buf.declaration, "Go to declaration")
 					map("K", vim.lsp.buf.hover, "Hover")
 					map("<leader>rn", vim.lsp.buf.rename, "Rename")
@@ -86,7 +87,9 @@ return {
 		config = function(_, opts)
 			require("conform").setup(opts)
 			vim.api.nvim_create_user_command("Format", function(args)
-				local range = args.count ~= -1 and { start = { args.line1, 0 }, ["end"] = { args.line2, 0 } } or nil
+				-- up to the end of the last line: column 0 would leave that line out
+				local last = #vim.fn.getline(args.line2)
+				local range = args.count ~= -1 and { start = { args.line1, 0 }, ["end"] = { args.line2, last } } or nil
 				require("conform").format({ async = true, lsp_format = "fallback", range = range })
 			end, { range = true, desc = "Format buffer or range" })
 		end,

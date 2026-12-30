@@ -38,7 +38,11 @@ return {
 				group = vim.api.nvim_create_augroup("archminimal-ts", { clear = true }),
 				callback = function(ev)
 					if ev.match == "bigfile" or not pcall(vim.treesitter.start, ev.buf) then return end
-					vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+					-- a language without indent rules keeps Neovim's own: treesitter would indent by 0 and take
+					-- the tabs a Makefile needs
+					if #vim.treesitter.query.get_files(vim.treesitter.language.get_lang(ev.match) or ev.match, "indents") > 0 then
+						vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+					end
 					-- folds by syntax: za toggles one, zc / zo close / open, zM / zR all
 					for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
 						vim.wo[win][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"

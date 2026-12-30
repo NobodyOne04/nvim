@@ -279,11 +279,12 @@ return {
 			local build_spec = python.build_spec
 			python.build_spec = function(args)
 				local spec = build_spec(args)
-				if args.strategy == "dap" and spec then -- also from the summary (`d`), not only `\dt`
-					require("nio").scheduler()
-					local test = args.tree:data()
-					-- it sets nvim's folder, which can be another project
-					spec.cwd = require("neotest-python.base").get_root(test.path) or vim.uv.cwd()
+				if not spec then return end
+				require("nio").scheduler()
+				local test = args.tree:data()
+				-- the adapter leaves nvim's folder, which can be another project
+				spec.cwd = require("neotest-python.base").get_root(test.path) or vim.uv.cwd()
+				if args.strategy == "dap" then -- also from the summary (`d`), not only `\dt`
 					spec.strategy.cwd = spec.cwd
 					if not debugpy() then
 						-- neotest would wait for a session that never starts: run the test without debugging

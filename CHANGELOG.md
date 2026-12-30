@@ -47,6 +47,7 @@
 - Large files reached through symlinks keep lightweight highlighting. Defer decorations and limit idle file checks to the current buffer
 - Resizing the terminal keeps you in the same tab and window
 - snacks.nvim loads with the priority it asks for (1000)
+- `gg=G` keeps the tabs of a Makefile; Copilot works in the first file; `gd` follows links in an ADR also with a language server; `:2,3Format` includes the last line; pytest runs in the project's folder
 
 ### Changed
 - Plugins, language servers (mason), treesitter parsers and the notebook python host live in `/opt/archminimal/plugins/nvim` (`$ARCHMINIMAL_PLUGINS/nvim`), outside home; machines without `/opt/archminimal` keep `~/.local/share/nvim`
