@@ -275,6 +275,53 @@ end
 
 -- ── notebooks ───────────────────────────────────────────────────────────
 
+local extensions = { python = "py", julia = "jl", R = "r", r = "r", bash = "sh" }
+
+-- jupytext.nvim goes on after a failed conversion: a save that never reached the notebook looks done and
+-- its text is deleted on :q; a notebook it can't open leaves an empty buffer, which :w puts over the notebook.
+function M.guard_jupytext()
+	local commands, utils = require("jupytext.commands"), require("jupytext.utils")
+
+	local run = commands.run_jupytext_command
+	commands.run_jupytext_command = function(input, options)
+		-- "auto" fails on a notebook that names no language; the output file's extension is already decided
+		local ext = options["--output"]:match("%.(%w+)'?$")
+		if options["--to"] then options["--to"] = options["--to"]:gsub("^auto:", ext .. ":") end
+		run(input, options)
+		-- before the plugin clears 'modified'
+		if vim.v.shell_error ~= 0 then error("jupytext failed, the notebook is unchanged", 0) end
+	end
+
+	-- the plugin's own needs a kernelspec, which the notebook format doesn't
+	utils.get_ipynb_metadata = function(file)
+		local nb = vim.json.decode(table.concat(vim.fn.readfile(file), "\n"), { luanil = { object = true } })
+		local language = vim.tbl_get(nb, "metadata", "kernelspec", "language")
+			or vim.tbl_get(nb, "metadata", "language_info", "name")
+			or "python"
+		return { language = language, extension = extensions[language] or error("no support for " .. language, 0) }
+	end
+
+	local read = vim.api.nvim_get_autocmds({ group = "jupytext-nvim", event = "BufReadCmd" })[1]
+	vim.api.nvim_del_autocmd(read.id)
+	vim.api.nvim_create_autocmd("BufReadCmd", {
+		group = "jupytext-nvim",
+		pattern = "*.ipynb",
+		callback = function(ev)
+			local ok, err = pcall(read.callback, ev)
+			if ok then return end
+			if vim.fn.filereadable(ev.match) == 0 then error(err, 0) end
+			vim.api.nvim_clear_autocmds({ group = "jupytext-nvim", buffer = ev.buf }) -- from an open that worked, before :e
+			local levels = vim.bo.undolevels
+			vim.bo.undolevels = -1 -- `u` must not bring the empty buffer back
+			vim.api.nvim_buf_set_lines(ev.buf, 0, -1, false, vim.fn.readfile(ev.match))
+			vim.bo.undolevels = levels
+			vim.bo.filetype = "json"
+			vim.bo.modified = false
+			vim.notify("Opened as raw JSON: " .. err, vim.log.levels.WARN)
+		end,
+	})
+end
+
 function M.autocmds()
 	local group = vim.api.nvim_create_augroup("archminimal-notebook", { clear = true })
 

@@ -24,6 +24,7 @@ return {
 		opts = { style = "percent", output_extension = "auto" },
 		config = function(_, opts)
 			require("jupytext").setup(opts)
+			require("config.notebook").guard_jupytext()
 			require("config.notebook").autocmds()
 		end,
 	},
@@ -31,10 +32,10 @@ return {
 	{
 		"3rd/image.nvim",
 		lazy = true,
+		build = false, -- magick_cli needs no luarocks rock, which lazy would build from the plugin's rockspec
 		opts = {
 			backend = "kitty", -- Ghostty speaks the kitty graphics protocol
 			processor = "magick_cli",
-			rocks = { enabled = false }, -- magick_cli needs no luarocks rock; its build fails on CI without Lua 5.1
 			-- Only molten draws images; no inline images in markdown etc.
 			integrations = {
 				markdown = { enabled = false },
