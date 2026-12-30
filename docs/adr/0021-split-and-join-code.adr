@@ -1,0 +1,33 @@
+# 0021. Split and join lists, calls and literals with one key
+
+- Status: Accepted
+- Date: 2026-12-30
+
+Turn a one-line call, list, dict or struct into one item per line, and back, with `\cj`.
+
+## Technical details
+- **Problem**: splitting a long call by hand is an edit per argument. Formatters don't do it: black splits only lines that
+  are too long, and gofmt never does.
+- **Decision**: TreeSJ on `\cj` (`:TSJToggle`): splits a one-liner, joins a block. It works on the syntax tree, from the
+  parsers already installed ([0005](0005-nvim-treesitter-main-branch.adr)); the cursor can be anywhere inside.
+- **Config** (`lua/plugins/editor.lua`): loads on the key and the three `TSJ*` commands;
+  `use_default_keymaps = false` (its defaults are `<space>m/j/s`), `cond` for Neovim 0.12+ like treesitter itself.
+  `max_join_length` stays 120.
+- **Python needs a trailing comma**: TreeSJ leaves it out, and without one black puts a short call back on one line, so
+  `\cf` would undo `\cj`. So `last_separator` is on for `argument_list`, the one Python node that allows the comma and
+  lacked it. A generator argument (`f(x for x in y)`) is another node and gets none.
+- **Go**: a struct joins to `T{ A: 1 }`. Turn off `space_in_brackets` for Go's literals, so it needs no `\cf` after.
+- **Tried 2026-12-30** (headless, `7ab2432`): a Python call, a Go struct and a Lua table split and joined back the same. StyLua keeps a split Lua table. With the comma, black keeps a split call. It still joins
+  a one-item tuple `(a,)`.
+- **Keys**: `\cj` is free. README table updated in the same commit.
+- **Acceptance**: in Python, Go and Lua, `\cj` then `\cf` keeps the split (but for a one-item Python tuple), a second `\cj` joins back to the same text;
+  `.` repeats it. A test in `scripts/test/` covers Python: a call, a generator argument (no comma added) and `(a,)` (comma
+  kept). `make check` passes.
+- **Consequences**: one more plugin, loaded only when used. It has no releases, so it is pinned by commit in
+  `lazy-lock.json` only.
+
+## Technologies and alternatives
+- Involved: TreeSJ, the installed treesitter parsers.
+- Alternatives:
+  - mini.splitjoin: smaller, from a family already used here, but works on brackets and commas in the text, not on syntax.
+  - Typing a trailing comma and running black: no plugin, Python only.

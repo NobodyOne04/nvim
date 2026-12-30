@@ -196,6 +196,21 @@ return {
 		opts = { check_ts = true, disable_filetype = { "TelescopePrompt", "vim" } },
 	},
 
+	-- Splits a call, list or literal into one item per line, and joins it back (ADR 0021).
+	{
+		"Wansmer/treesj",
+		cond = vim.fn.has("nvim-0.12") == 1, -- like the parsers it uses (treesitter.lua)
+		cmd = { "TSJToggle", "TSJSplit", "TSJJoin" },
+		keys = { { "<leader>cj", "<cmd>TSJToggle<CR>", desc = "Split / join" } },
+		opts = {
+			use_default_keymaps = false,
+			langs = {
+				python = { argument_list = { split = { last_separator = true } } }, -- without it black joins a short call again
+				go = { literal_value = { join = { space_in_brackets = false } } }, -- as gofmt writes it
+			},
+		},
+	},
+
 	{
 		"mg979/vim-visual-multi",
 		branch = "master",

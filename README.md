@@ -6,7 +6,7 @@ cyan accent, transparent background, rounded borders, quiet chrome, an Arch star
 
 - Starts in **~20 ms** (about 65 ms when opening a file); almost everything loads on first use.
 - **Neovim 0.12+** recommended (Arch ships 0.12). On 0.11 everything works except treesitter (basic highlighting
-  instead), the sticky function header and the undo tree; it tells you once.
+  instead), the sticky function header, split / join (`\cj`) and the undo tree; it tells you once.
 - Plugin versions are pinned in `lazy-lock.json`, so every machine gets the same, tested set.
 
 ## Install
@@ -87,6 +87,7 @@ the config sets (`make check` fails when one is missing) and the defaults of the
 | `\u` | **undo tree** (Neovim 0.12, built in) |
 | `ys` `cs` `ds` / `S` (visual) | **surround**: add (`ysiw"`), change (`cs"'`), delete (`ds"`) / around the selection |
 | `gcc` / `gc` | comment the line / a motion or the selection |
+| `\cj` | **split / join** the call, list, dict or struct under the cursor: one item per line, or all on one line (`.` repeats) |
 | `<` `>` (visual) | indent left / right and keep the selection |
 | `<C-n>` / `<C-Down>` `<C-Up>` / `\\A` | **several cursors**: on the word, again for its next use / add one below / above / on every use of the word |
 | `af` `if` `aa` `ia` `aq` `iq` `ab` `ib` | text objects after `d`, `c`, `y`, `v`: function call, argument, quotes, brackets (`a` around, `i` inside) |
