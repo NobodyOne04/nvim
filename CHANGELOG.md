@@ -53,6 +53,7 @@
 - `gg=G` keeps the tabs of a Makefile; Copilot works in the first file; `gd` follows links in an ADR also with a language server; `:2,3Format` includes the last line; pytest runs in the project's folder
 
 ### Changed
+- GEMINI.md: Antigravity context file based on CLAUDE.md
 - `lazy-lock.json` no longer lists hererocks, unused since image.nvim stopped building a LuaRock; `make sync` left the file changed each time
 - Yank history (`\y`) stays in memory: it is no longer saved to disk and no longer collects text copied in other apps; the history saved so far is emptied on the next start
 - Plugins, language servers (mason), treesitter parsers and the notebook python host live in `/opt/archminimal/plugins/nvim` (`$ARCHMINIMAL_PLUGINS/nvim`), outside home; machines without `/opt/archminimal` keep `~/.local/share/nvim`
