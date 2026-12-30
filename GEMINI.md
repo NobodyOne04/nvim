@@ -33,7 +33,7 @@ add it to which-key's `spec` in `lua/plugins/ui.lua`.
 
 ## Rules
 
-- **Lazy-load** everything that can (`keys`, `cmd`, `ft`, `event`). Startup is ~25 ms; keep it there
+- **Lazy-load** everything that can (`keys`, `cmd`, `ft`, `event`). Startup is ~50 ms; keep it there
   (`make startup`). Use `lazy = false` only when required at startup (colorscheme, snacks, oil,
   smart-splits, jupytext) and explain why in a comment.
 - **Keys:** check clashes before binding: `nvim --headless "+verbose map <key>" +qa`, which-key

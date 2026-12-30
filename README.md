@@ -1,10 +1,11 @@
 # nvim
 
 My Neovim config: lazy.nvim, LSP via mason, treesitter, telescope, completion (blink.cmp), Copilot, databases
-(dadbod), Python REPL (iron), debugging (dap). Styled to match the archminimal desktop: tokyonight moon with a
+(dadbod), Python REPL (iron), debugging (dap), tests (neotest), Jupyter notebooks (molten), Claude Code in a split.
+Styled to match the archminimal desktop: tokyonight moon with a
 cyan accent, transparent background, rounded borders, quiet chrome, an Arch start screen.
 
-- Starts in **~20 ms** (about 65 ms when opening a file); almost everything loads on first use.
+- Starts in **~50 ms** (`make startup` measures it); almost everything loads on first use.
 - **Neovim 0.12+** recommended (Arch ships 0.12). On 0.11 everything works except treesitter (basic highlighting
   instead), the sticky function header, split / join (`\cj`) and the undo tree; it tells you once.
 - Plugin versions are pinned in `lazy-lock.json`, so every machine gets the same, tested set.
@@ -26,7 +27,7 @@ make install
 | `make lsp` | installs pyright, lua_ls, bashls, ts_ls, gopls, yamlls, goimports, delve, debugpy, gotestsum and Ruff with mason (Rust uses rustup's `rust-analyzer`, per toolchain: `rustup component add rust-analyzer` in the project, or with `--toolchain <name>`) |
 | `make notebook` | Jupyter support: a Python venv for molten at `/opt/archminimal/plugins/nvim/python-host` (pynvim, jupyter_client) and the `jupytext` CLI (`uv tool`) |
 
-Updating an existing install: `git pull && make sync`.
+Updating an existing install: `git pull && make sync && make lsp`, then restart nvim.
 
 Other targets: `make update` (update plugins, rewrite the lockfile, then commit it), `make check` (headless start, then
 every plugin loaded and a file of each language opened; checks Pyright and gopls diagnostics and Python/Go formatting with `make lsp`, Black and Go installed), `make startup` (five runs, median limit 150 ms, override with `STARTUP_LIMIT_MS`), `make health`, `make unlink` (restore your previous config).
@@ -46,17 +47,22 @@ lua/config/options.lua    editor options (folds, whitespace markers, splits)
 lua/config/keymaps.lua    general keymaps, undo tree
 lua/config/autocmds.lua   restore cursor, active-window cursor line, q closes helpers, diagnostics style
 lua/config/lazy.lua       lazy.nvim bootstrap
+lua/config/plugin_dir.lua where plugins, language servers, parsers and the notebook Python live
+lua/config/adr.lua        ADR files: picker, links, status keys
+lua/config/privacy.lua    paths Copilot and automatic Claude updates skip
 lua/config/notebook.lua   Jupyter cells: find / run / jump / new cell, kernel picking
 lua/plugins/ui.lua        theme, start screen + notifications + prompts (snacks), statusline, bufferline,
-                          indent guides, scrollbar, gitsigns, which-key, color swatches
-lua/plugins/editor.lua    telescope, oil, yanky, jump2d, surround, autopairs, guess-indent, multi-cursor,
-                          git-conflict, trouble, grug-far, sessions
-lua/plugins/coding.lua    completion (blink.cmp), lazydev, Copilot
-lua/plugins/lsp.lua       mason, servers, LSP keymaps, goto-preview, formatting
+                          indent guides, scrollbar, gitsigns, which-key, color swatches, rendered Markdown, CSV table
+lua/plugins/editor.lua    telescope, oil, yanky, jump2d, surround, autopairs, split / join (TreeSJ), guess-indent,
+                          multi-cursor, git-conflict, trouble, grug-far, sessions
+lua/plugins/coding.lua    completion (blink.cmp), lazydev, Copilot, Claude Code
+lua/plugins/lsp.lua       mason, servers (Pyright, Ruff, gopls, ...), LSP keymaps, goto-preview, formatting
 lua/plugins/treesitter.lua parsers, syntax folds, sticky function header
 lua/plugins/tools.lua     dadbod, iron, distant, dap, neotest
 lua/plugins/notebook.lua  Jupyter: jupytext, molten, image.nvim
-scripts/                  install-tools.sh, mason-install.lua, blink-fuzzy.lua
+lua/plugins/tmux.lua      moving and resizing across nvim splits and tmux panes (smart-splits)
+scripts/                  what the make targets run; scripts/test/ holds the tests `make check` runs
+docs/adr/                 why the config is the way it is
 ```
 
 ## Keys
@@ -183,7 +189,7 @@ Look:
 - Completion menu, docs and signature help, notifications, the rename box and code-action picker all share the
   same rounded, cyan-accented style. `#rrggbb` colors get a swatch.
 
-Same number of plugins (47), more features, faster start:
+Same number of plugins (47 then), more features, faster start:
 
 | Change | Why |
 |---|---|
