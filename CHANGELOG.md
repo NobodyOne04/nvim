@@ -7,6 +7,7 @@
 - Python debugging: `F5` debugs the file, `\dt` the pytest test under the cursor, `\dl` the last one, with the project's own Python; run `make lsp` once to install debugpy
 - Python tests (neotest, pytest): `\Tn` nearest, `\Tf` file, `\Ta` all, `\Ts` summary, `\To` output; run `make sync` once to install it
 - YAML: completion, checks against known schemas (GitHub Actions, compose, ...) and `\cf` formatting, through yaml-language-server; run `make lsp` once to install it
+- Ruff next to Pyright in projects that configure it: its findings, fixes and import sorting in `\ca`, and `\cf` formats with it unless the project sets up black; run `make lsp` once to install it
 - `\m` pins a file to the front of the buffer line, `\1`-`\4` jump to the first four; pins come back with the session (`\qs`)
 - Rust: syntax highlighting and folds (the parser installs itself on the next start)
 - `\cm` renders Markdown in the current buffer (render-markdown.nvim), off until pressed; run `make sync` once to install it

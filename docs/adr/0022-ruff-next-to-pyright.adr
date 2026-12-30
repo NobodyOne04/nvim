@@ -1,0 +1,40 @@
+# 0022. Ruff next to Pyright, only in projects that configure it
+
+- Status: Accepted
+- Date: 2026-12-30
+
+Show Ruff's lint findings, fix them and sort imports from the editor, in projects that already use Ruff. Pyright keeps types,
+hover and navigation.
+
+## Technical details
+- **Problem**: a project that checks with Ruff shows its findings only in a terminal or in CI. `\cf` always runs black, also
+  where the project formats with Ruff.
+- **Decision**: Ruff's own language server, added to `servers` (`lua/plugins/lsp.lua`) and to `SERVERS` in the `Makefile`
+  ([0004](0004-lsp-through-mason-and-native-vim-lsp.adr)). No new Neovim plugin.
+- **Only where configured**: lspconfig starts Ruff in any git repo, where it would report its default rules on projects that
+  never chose them. A `root_dir` function starts it only below a `ruff.toml`, a `.ruff.toml` or a `pyproject.toml` with a
+  `[tool.ruff]` or `[tool.ruff.*]` table. It is set before `mason-lspconfig` enables the servers.
+- **Who does what**: Ruff's hover is turned off, so `K` stays Pyright's. Unused imports show twice: as Ruff's finding and as
+  Pyright's faded hint.
+- **Fixes on request**: `\ca` offers "Fix all auto-fixable problems" and "Organize imports". Nothing changes on save.
+- **Formatting** (`\cf`): `ruff_format` in a Ruff project, black everywhere else. A `[tool.black]` table in the nearest
+  `pyproject.toml` always means black. Never both. The same lookup decides this and whether the server starts. Ruff missing: a
+  message to run `make lsp`, not another formatter. The server's own formatting is off, or conform would fall back to it
+  when black is missing; Ruff registers it late, so the client also refuses late registration.
+- **Notebooks**: `ruff_format` gets `--extension ipynb:python`. The buffer holds Python (jupytext), but from the name Ruff would
+  expect JSON and fail.
+- **Version**: mason's Ruff, not the project's: opening a file must not run a program from the repo. A project that pins
+  another version can see small differences from its CI.
+- **Tried 2026-12-30** (Ruff 0.17.8, headless): starts with `[tool.ruff.lint]` in a parent folder and with `ruff.toml`, not
+  in a project without either; both fixes work, in a notebook too (`# %%` cells); Pyright still reports type
+  errors. `ruff_format` works in a file and in a notebook.
+- **Keys**: none new.
+- **Acceptance**: a test in `scripts/test/` for the cases above, the formatter choice and `K` answering from Pyright only.
+  CI installs Ruff (`.github/workflows/check.yml` has its own `SERVERS` list). `make check` passes.
+- **Consequences**: one more process per Ruff project. `make lsp` has to be run once on each machine.
+
+## Technologies and alternatives
+- Involved: Ruff (mason, 0.17.8), Pyright, conform.nvim's `ruff_format`.
+- Alternatives:
+  - Ruff in every Python project: findings nobody asked for.
+  - nvim-lint: another plugin, and no fixes through `\ca`.
