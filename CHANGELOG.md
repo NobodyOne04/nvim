@@ -10,6 +10,7 @@
 - Ruff next to Pyright in projects that configure it: its findings, fixes and import sorting in `\ca`, and `\cf` formats with it unless the project sets up black; run `make lsp` once to install it
 - `\m` pins a file to the front of the buffer line, `\1`-`\4` jump to the first four; pins come back with the session (`\qs`)
 - Rust: syntax highlighting and folds (the parser installs itself on the next start)
+- `\cj` splits a call, list, dict or struct into one item per line, and joins it back (TreeSJ); run `make sync` once to install it
 - `\cm` renders Markdown in the current buffer (render-markdown.nvim), off until pressed; run `make sync` once to install it
 - File browser: `\fb` is a larger rounded float with the folder as its title and a live preview; split oil shows the folder in a header line; `\E` opens a file tree sidebar
 - The first four buffers show the digit that `\1`-`\4` jump to
