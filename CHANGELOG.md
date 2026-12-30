@@ -50,6 +50,7 @@
 - `gg=G` keeps the tabs of a Makefile; Copilot works in the first file; `gd` follows links in an ADR also with a language server; `:2,3Format` includes the last line; pytest runs in the project's folder
 
 ### Changed
+- Yank history (`\y`) stays in memory: it is no longer saved to disk and no longer collects text copied in other apps; the history saved so far is emptied on the next start
 - Plugins, language servers (mason), treesitter parsers and the notebook python host live in `/opt/archminimal/plugins/nvim` (`$ARCHMINIMAL_PLUGINS/nvim`), outside home; machines without `/opt/archminimal` keep `~/.local/share/nvim`
 - Markdown and ADR links: the label in the cyan accent, underlined; the path greyed out
 - ADRs rewritten in the new template (purpose, technical details, technologies and alternatives), with the implementation details

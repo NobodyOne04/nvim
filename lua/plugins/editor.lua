@@ -149,7 +149,15 @@ return {
 			},
 		},
 		config = function()
-			require("yanky").setup({ highlight = { on_put = true, on_yank = true, timer = 200 } })
+			-- History of this session's yanks only: nothing on disk, nothing copied in other apps (passwords).
+			if vim.g.YANKY_HISTORY then vim.g.YANKY_HISTORY = {} end -- saved by the old config; unset, shada would keep it
+			local yanky = require("yanky")
+			yanky.init_history = function() end -- takes the system clipboard at start
+			yanky.setup({
+				highlight = { on_put = true, on_yank = true, timer = 200 },
+				ring = { storage = "memory", sync_with_numbered_registers = false }, -- shada saves registers
+				system_clipboard = { sync_with_ring = false },
+			})
 			local map = vim.keymap.set
 			-- normal AND visual, so every yank/put goes through the history
 			map({ "n", "x" }, "y", "<Plug>(YankyYank)")

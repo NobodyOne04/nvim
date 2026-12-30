@@ -80,7 +80,7 @@ the config sets (`make check` fails when one is missing) and the defaults of the
 | `<M-h>` `<M-j>` `<M-k>` `<M-l>` | move to the split or tmux pane on the left / below / above / right |
 | `<M-H>` `<M-J>` `<M-K>` `<M-L>` | resize the split in that direction (Alt+Shift) |
 | `y` `p` `P` | copy, paste after / before; every copy is kept for `\y` |
-| `\y` | yank history |
+| `\y` | yank history (this session's; not kept after nvim closes) |
 | `\cp` | copy the file's absolute path |
 | `\td` | TODOs |
 | `\rp` / `\rw` | **search & replace in the open file's repo** (grug-far; in visual mode `\rp` uses the selection) / for the word under the cursor |
