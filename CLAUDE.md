@@ -22,7 +22,7 @@ keys, notebooks, past reviews); this file is for you.
 | colours, start screen, statusline | `lua/plugins/ui.lua` (palette locals at the top; `on_highlights`) |
 | language server list | `lua/plugins/lsp.lua` `servers` **and** `Makefile` `SERVERS` (keep both in sync); Rust is the exception: rustup's `rust-analyzer`, enabled after mason |
 | treesitter parsers | `lua/plugins/treesitter.lua` `parsers` (also read by `scripts/ts-install.lua`) |
-| formatter | `lua/plugins/lsp.lua` conform `formatters_by_ft`, plus the tool in `scripts/install-tools.sh` |
+| formatter | `lua/plugins/lsp.lua` conform `formatters_by_ft`, plus the tool in `scripts/install-tools.sh` (Ruff comes from mason, for the server too) |
 
 A plugin's keymaps live in its spec (`keys = {…}`), not in `keymaps.lua`. New `<leader>` group: add it to
 which-key's `spec` in `ui.lua`.
@@ -50,7 +50,7 @@ which-key's `spec` in `ui.lua`.
 ## Test
 
 ```sh
-make check      # needs make lsp, black and Go for real diagnostics and formatting tests
+make check      # needs make lsp (Ruff included), black and Go for real diagnostics and formatting tests
                 # 1) plain start  2) scripts/check.lua: every plugin loaded + one file per language;
                 #    errors fail (it captures vim.notify, which is silent headless)
                 #    and scripts/test/*.lua: asserts for the config's own logic

@@ -1,5 +1,25 @@
 -- Language servers (installed by mason), keymaps, formatting.
-local servers = { "pyright", "ts_ls", "lua_ls", "bashls", "gopls", "yamlls" }
+local servers = { "pyright", "ts_ls", "lua_ls", "bashls", "gopls", "yamlls", "ruff" }
+
+-- Does this pyproject.toml have a [tool.<name>] or [tool.<name>.*] table?
+local function has_tool(pyproject, name)
+	local ok, lines = pcall(vim.fn.readfile, pyproject)
+	return ok and vim.iter(lines):any(function(line) return line:find("^%s*%[+%s*tool%." .. name .. "%s*[%.%]]") ~= nil end)
+end
+
+-- The nearest folder that configures Ruff, for the server and for \cf; nil when the project doesn't use it (ADR 0022).
+local function ruff_root(buf)
+	return vim.fs.root(buf, function(name, path)
+		return name == "ruff.toml" or name == ".ruff.toml" or (name == "pyproject.toml" and has_tool(path .. "/" .. name, "ruff"))
+	end)
+end
+
+local function python_formatter(buf)
+	local project = vim.fs.root(buf, "pyproject.toml")
+	if not ruff_root(buf) or (project and has_tool(project .. "/pyproject.toml", "black")) then return { "black" } end
+	if vim.fn.executable("ruff") == 0 then vim.notify("Ruff isn't installed: run `make lsp` in the nvim repo", vim.log.levels.WARN) end
+	return { "ruff_format" }
+end
 
 return {
 	{
@@ -19,6 +39,21 @@ return {
 			vim.lsp.config("*", { capabilities = require("blink.cmp").get_lsp_capabilities() })
 			vim.lsp.config("lua_ls", {
 				settings = { Lua = { workspace = { checkThirdParty = false } } }, -- `vim` itself comes from lazydev
+			})
+
+			vim.lsp.config("ruff", {
+				root_dir = function(buf, on_dir)
+					local root = ruff_root(buf)
+					if root then on_dir(root) end -- otherwise it would check every git repo with its default rules
+				end,
+				-- or it registers formatting after on_attach turned it off
+				capabilities = { textDocument = { formatting = { dynamicRegistration = false }, rangeFormatting = { dynamicRegistration = false } } },
+				on_attach = function(client)
+					client.server_capabilities.hoverProvider = false -- K is Pyright's
+					-- \cf picks the formatter; conform would fall back to this one when black is missing
+					client.server_capabilities.documentFormattingProvider = false
+					client.server_capabilities.documentRangeFormattingProvider = false
+				end,
 			})
 
 			-- installs missing servers and enables every installed one
@@ -78,10 +113,13 @@ return {
 		opts = {
 			formatters_by_ft = {
 				sql = { "pg_format" },
-				python = { "black" },
+				python = python_formatter,
 				lua = { "stylua" },
 				json = { "jq" },
 				go = { "goimports", "gofmt" },
+			},
+			formatters = {
+				ruff_format = { append_args = { "--extension", "ipynb:python" } }, -- a notebook's buffer is Python, not JSON
 			},
 		},
 		config = function(_, opts)

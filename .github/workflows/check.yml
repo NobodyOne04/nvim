@@ -70,7 +70,7 @@ jobs:
         run: make sync || make sync
       - if: needs.changes.outputs.code == 'true'
         run: |
-          make lsp SERVERS="pyright gopls goimports"
+          make lsp SERVERS="pyright gopls goimports ruff"
           make check
           make startup
       - if: needs.changes.outputs.code != 'true'
