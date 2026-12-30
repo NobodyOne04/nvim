@@ -29,6 +29,7 @@
 - tmux navigation: Alt-h/j/k/l across nvim splits and tmux panes (#1)
 
 ### Fixed
+- Notebooks: a save that fails keeps your edits and the window open; one without a kernel opens; one that can't be converted shows as raw JSON (before, `:w` replaced it with an empty file); language servers start when a notebook is the first file; image.nvim no longer builds a LuaRock
 - `\rp` and `\rw` find a repo whose path has characters like `#`; the buffer numbers cost one lookup per redraw; `make check` only accepts a key from the README's key tables
 - CI installs rust-analyzer, which `make check` starts since it opens a `.rs` file
 - `\As` changes both ADRs or neither: a failed write no longer leaves a one-way link, unsaved edits are kept, and the ADR you started from is the one that changes

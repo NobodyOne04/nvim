@@ -12,6 +12,7 @@ return {
 	{
 		"mason-org/mason-lspconfig.nvim",
 		event = { "BufReadPre", "BufNewFile" },
+		ft = "python", -- a notebook opened first fires neither: jupytext reads it (BufReadCmd)
 		dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig", "saghen/blink.cmp" },
 		config = function()
 			-- defaults for every server: tell them what the completion menu supports
