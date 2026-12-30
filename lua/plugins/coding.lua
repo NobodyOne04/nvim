@@ -94,6 +94,10 @@ return {
 				callback = function(ev) require("config.privacy").protect(ev.buf) end,
 			})
 		end,
+		-- it starts its client on VimEnter, long gone by the first insert: the first file got no suggestions
+		config = function()
+			if vim.v.vim_did_enter == 1 then vim.fn["copilot#Init"]() end
+		end,
 		keys = {
 			{
 				"<leader>ai",
